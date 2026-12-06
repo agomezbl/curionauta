@@ -20,6 +20,7 @@ const V = {
   camara: 30, camara3: 15, reliquia: 15,   // Pitágoras
   llave: 40, llave3: 10,                   // PhiloQuest
   reto: 40,                                // El Refugio
+  leccion: 25, leccion3: 10, examen: 20,   // Le Colporteur des Lumières: misión, tres estrellas y examen blanco ≥ 16/20 (+1 💎)
   mazmorra: 30,                            // UMBRAL
   dia: 10, oferta: 20,                     // práctica del día y oferta del día
   reflMaxDia: 3                            // reflexiones que puntúan cada día
@@ -29,19 +30,21 @@ const MEDALLAS_OHM = { lab1: 1, burn: 1, short: 1, stars1: 2, notes10: 1, colors
 const PIT_IDS = ['c1', 'c2', 'c3', 'c7', 'c4', 'c8', 'c9', 'c10', 'c5', 'c6'];
 const PIT_C = { c5: 2, c6: 5 };            // 💎: la Cámara Sellada y el Guardián (fin del juego)
 const REF_IDS = ['r1', 'r2', 'r3'];
+const LUM_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'];
 const JUEGOS = {
   'chrono-ohm': T2('Chrono-Ohm', 'Chrono-Ohm'), pitagoras: T2('La Expedición Pitágoras', 'L’Expédition Pythagore'),
-  philoquest: T2('PhiloQuest', 'PhiloQuest'), umbral: T2('UMBRAL', 'UMBRAL'), refugio: T2('El Refugio', 'Le Refuge'), cuaderno: T2('Cuaderno de vuelo', 'Carnet de bord')
+  philoquest: T2('PhiloQuest', 'PhiloQuest'), umbral: T2('UMBRAL', 'UMBRAL'), refugio: T2('El Refugio', 'Le Refuge'), lumieres: T2('Le Colporteur des Lumières', 'Le Colporteur des Lumières'), cuaderno: T2('Cuaderno de vuelo', 'Carnet de bord')
 };
 const NOM_OHM = { c1: T2('París 1820', 'Paris 1820'), c2: T2('Colonia 1827', 'Cologne 1827'), c3: T2('Mánchester 1843', 'Manchester 1843'), c4: T2('Nueva York 1884', 'New York 1884'), c5: T2('El Vórtice', 'Le Vortex'), c6: T2('Königsberg 1845', 'Königsberg 1845'), c7: T2('Londres 1843', 'Londres 1843'), c8: T2('Múnich 1882', 'Munich 1882'), c9: T2('Niágara 1896', 'Niagara 1896') };
 const NOM_PIT = { c1: T2('La Cámara de los Cuadrados', 'La Salle des Carrés'), c2: T2('Los Puentes de Cuerda', 'Les Ponts de Corde'), c3: T2('El Pozo del Cateto', 'Le Puits des Échelles'), c7: T2('La Fuente de las Raíces', 'La Fontaine des Racines'), c4: T2('Los Pergaminos del Escriba', 'Les Parchemins du Scribe'), c8: T2('El Tribunal de los Triángulos', 'Le Tribunal des Triangles'), c9: T2('El Observatorio del Coseno', 'L’Observatoire du Cosinus'), c10: T2('La Cripta de las Distancias', 'La Crypte des Distances'), c5: T2('La Cámara Sellada', 'La Salle scellée'), c6: T2('El Guardián del Teorema', 'Le Gardien du Théorème') };
 const NOM_PHI = { tales: T2('Tales de Mileto', 'Thalès de Milet'), socrates: T2('Sócrates', 'Socrate'), platon: T2('Platón', 'Platon'), aristoteles: T2('Aristóteles', 'Aristote'), diogenes: T2('Diógenes', 'Diogène'), confucio: T2('Confucio', 'Confucius'), epicteto: T2('Epicteto', 'Épictète'), hipatia: T2('Hipatia', 'Hypatie'), descartes: T2('Descartes', 'Descartes'), kant: T2('Kant', 'Kant') };
+const NOM_LUM = { m1: T2('¿Qué son las Luces?', 'Qu’est-ce que les Lumières ?'), m2: T2('La vida de Voltaire', 'La vie de Voltaire'), m3: T2('Los filósofos y sus ideas', 'Les philosophes et leurs idées'), m4: T2('La Enciclopedia y la censura', 'L’Encyclopédie et la censure'), m5: T2('Cómo circulan las ideas', 'Comment les idées circulent'), m6: T2('Las Luces frente a la monarquía absoluta', 'Les Lumières contre la monarchie absolue') };
 const NOM_REF = { r1: T2('Luz de emergencia', 'Éclairage de secours'), r2: T2('¿Aguanta la noche?', 'Ça tient toute la nuit ?'), r3: T2('El cable cortado', 'Le câble coupé') };
 
 /* ---------------- lo que hay hecho en cada juego (se lee del aparato) ---------------- */
 function hechos(read) {
   const obj = x => (x && typeof x === 'object' ? x : {});
-  const F = { ohm: null, pit: null, phi: null, ref: null, um: null };
+  const F = { ohm: null, pit: null, phi: null, ref: null, um: null, lum: null };
   const o = read('chrono-ohm-v1');
   if (o && typeof o === 'object') {
     F.ohm = { ch: {}, ach: Object.keys(obj(o.ach)) };
@@ -56,6 +59,12 @@ function hechos(read) {
   }
   const r = read('curionauta-refugio-0.1');
   if (r && typeof r === 'object') F.ref = obj(r.done);
+  const l = read('curionauta-lumieres-v1');
+  if (l && typeof l === 'object') {
+    F.lum = { m: {}, exam: 0 };
+    LUM_IDS.forEach(id => { const x = obj(obj(l.m)[id]); if (x.done) F.lum.m[id] = Math.max(1, Math.min(3, Number(x.stars) || 1)); });
+    (Array.isArray(l.exam) ? l.exam : []).forEach(e => { const n = Number(e && e.note) || 0; if (n > F.lum.exam && n <= 20) F.lum.exam = n; });
+  }
   const u = read('umbral.save.v3');
   if (u && typeof u === 'object' && typeof u.chIdx === 'number' && u.chIdx < 1000) F.um = { hechos: Math.max(0, Math.min(3, u.chIdx)) };
   return F;
@@ -96,6 +105,15 @@ function logros(F) {
   if (F.ref) {
     REF_IDS.forEach(r => { if (F.ref[r]) add(`ref:${r}`, V.reto, 0, 'refugio', T2(`Reto resuelto · ${NOM_REF[r].es}`, `Défi réussi · ${NOM_REF[r].fr}`)); });
     if (REF_IDS.every(r => F.ref[r])) add('ref:todo', 0, 2, 'refugio', T2('Los tres retos del Refugio', 'Les trois défis du Refuge'));
+  }
+  if (F.lum) {
+    LUM_IDS.forEach(id => {
+      const st = F.lum.m[id]; if (!st) return; const n = NOM_LUM[id];
+      add(`lum:m:${id}`, V.leccion, 0, 'lumieres', T2(`Farol encendido · ${n.es}`, `Lanterne rallumée · ${n.fr}`));
+      if (st >= 3) add(`lum:s3:${id}`, V.leccion3, 0, 'lumieres', T2(`Tres estrellas · ${n.es}`, `Trois étoiles · ${n.fr}`));
+    });
+    if (LUM_IDS.every(id => F.lum.m[id])) add('lum:todo', 0, 2, 'lumieres', T2('Los seis faroles de París encendidos', 'Les six lanternes de Paris rallumées'));
+    if (F.lum.exam >= 16) add('lum:examen', V.examen, 1, 'lumieres', T2('Examen de prueba: 16/20 o más', 'Examen blanc : 16/20 ou plus'));
   }
   if (F.um) {
     for (let i = 0; i < F.um.hechos; i++) add(`um:cap:${i + 1}`, V.mazmorra, i === 1 ? 1 : 0, 'umbral', T2(`Mazmorra superada · capítulo ${i + 1}`, `Donjon réussi · chapitre ${i + 1}`));
@@ -162,12 +180,14 @@ const TITULOS = [
   { id: 'phi-amigo', g: 'philoquest', n: T2(['Amigo de la Sabiduría', 'Amiga de la Sabiduría', 'Amante de la Sabiduría'], ['Ami de la Sagesse', 'Amie de la Sagesse', 'Esprit de Sagesse']), como: T2('Consigue tres llaves en PhiloQuest', 'Obtiens trois clés dans PhiloQuest'), ok: h => h.n('phi:cap:') >= 3 },
   { id: 'phi-agora', g: 'philoquest', n: T2(['Filósofo del Ágora', 'Filósofa del Ágora', 'Voz del Ágora'], 'Philosophe de l’Agora'), como: T2('Consigue seis llaves en PhiloQuest', 'Obtiens six clés dans PhiloQuest'), ok: h => h.n('phi:cap:') >= 6 },
   { id: 'ref-ingenio', g: 'refugio', n: T2(['Ingeniero del Refugio', 'Ingeniera del Refugio', 'Ingenio del Refugio'], ['Ingénieur du Refuge', 'Ingénieure du Refuge', 'Génie du Refuge']), como: T2('Resuelve los tres retos de El Refugio', 'Réussis les trois défis du Refuge'), ok: h => h.has('ref:todo') },
+  { id: 'lum-voz', g: 'lumieres', n: T2(['Buhonero de las Luces', 'Buhonera de las Luces', 'Voz de las Luces'], ['Colporteur des Lumières', 'Colporteuse des Lumières', 'Voix des Lumières']), como: T2('Enciende los seis faroles de Le Colporteur des Lumières', 'Rallume les six lanternes du Colporteur des Lumières'), ok: h => h.has('lum:todo') },
+  { id: 'lum-ilustrada', g: 'lumieres', n: T2('Mente Ilustrada', 'Esprit éclairé'), como: T2('Saca 16/20 o más en el examen de prueba de las Luces', 'Obtiens 16/20 ou plus à l’examen blanc des Lumières'), ok: h => h.has('lum:examen') },
   { id: 'um-explora', g: 'umbral', n: T2(['Explorador de Mazmorras', 'Exploradora de Mazmorras', 'Sombra de las Mazmorras'], ['Explorateur de Donjons', 'Exploratrice de Donjons', 'Ombre des Donjons']), como: T2('Supera la primera mazmorra de UMBRAL', 'Réussis le premier donjon d’UMBRAL'), ok: h => h.has('um:cap:1') },
   { id: 'cua-pluma', g: 'cuaderno', n: T2(['Pensador de Bitácora', 'Pensadora de Bitácora', 'Pluma de Bitácora'], ['Penseur du Carnet', 'Penseuse du Carnet', 'Plume du Carnet']), como: T2('Cinco reflexiones validadas en tu cuaderno', 'Cinq réflexions validées dans ton carnet'), ok: h => h.n('refl:') >= 5 },
   { id: 'cua-idea', g: 'cuaderno', n: T2('Idea Brillante', 'Idée Brillante'), como: T2('Una reflexión de 50 puntos', 'Une réflexion à 50 points'), ok: h => h.led.some(x => /^refl:/.test(x.k) && x.c > 0) },
   { id: 'hucha-oro', g: '', n: T2('Paciencia de Oro', 'Patience d’Or'), como: T2('Espera hasta el final una hucha de 14 días', 'Attends jusqu’au bout une tirelire de 14 jours'), ok: h => h.led.some(x => /^hucha:.*:(out|legado)$/.test(x.k) && x.x && x.x.d === 14 && x.x.premio > 0) },
   { id: 'mercado', g: '', n: T2('Comerciante Estelar', ['Commerçant stellaire', 'Commerçante stellaire', 'As du Marché']), como: T2('Haz cinco cambios en el mercado', 'Fais cinq échanges au marché'), ok: h => h.n('cambio:') >= 5 },
-  { id: 'tres-mundos', g: '', n: T2('Curionauta de Tres Mundos', 'Curionaute des Trois Mondes'), como: T2('Consigue logros en tres juegos distintos', 'Obtiens des succès dans trois jeux différents'), ok: h => ['ohm:', 'pit:', 'phi:', 'ref:', 'um:'].filter(p => h.n(p) > 0).length >= 3 }
+  { id: 'tres-mundos', g: '', n: T2('Curionauta de Tres Mundos', 'Curionaute des Trois Mondes'), como: T2('Consigue logros en tres juegos distintos', 'Obtiens des succès dans trois jeux différents'), ok: h => ['ohm:', 'pit:', 'phi:', 'ref:', 'um:', 'lum:'].filter(p => h.n(p) > 0).length >= 3 }
 ];
 const GEN = { m: 0, f: 1, n: 2 };
 function nombreTitulo(t, lang, gen) { const x = t.n[lang] || t.n.es; return Array.isArray(x) ? x[GEN[gen] === undefined ? 2 : GEN[gen]] : x; }
@@ -178,9 +198,10 @@ const titulosGanados = led => { const h = indice(led); return TITULOS.filter(t =
 /* Cada saber se demuestra con un logro del libro (k). fr/es: equivalencia orientativa en el currículo. */
 const AREAS = [
   { id: 'elec', n: T2('Electricidad', 'Électricité'), c: '#f2a65a' }, { id: 'mat', n: T2('Matemáticas', 'Mathématiques'), c: '#ffd27a' },
-  { id: 'taller', n: T2('Taller', 'Atelier'), c: '#6fd99a' }, { id: 'pensar', n: T2('Pensar', 'Penser'), c: '#7ec8ff' }
+  { id: 'taller', n: T2('Taller', 'Atelier'), c: '#6fd99a' }, { id: 'pensar', n: T2('Pensar', 'Penser'), c: '#7ec8ff' },
+  { id: 'hist', n: T2('Historia', 'Histoire'), c: '#f2b84b' }
 ];
-const C4PC = 'Cycle 4 · Physique-chimie', LYC = 'Lycée · Physique-chimie', C4M = 'Cycle 4 · Mathématiques (4e)', EMC = 'Cycle 3-4 · Enseignement moral et civique', VCE = 'Valores cívicos y éticos · Primaria y ESO';
+const C4H = 'Cycle 4 · Histoire (4e)', GHE = 'Geografía e Historia · 4.º ESO', C4PC = 'Cycle 4 · Physique-chimie', LYC = 'Lycée · Physique-chimie', C4M = 'Cycle 4 · Mathématiques (4e)', EMC = 'Cycle 3-4 · Enseignement moral et civique', VCE = 'Valores cívicos y éticos · Primaria y ESO';
 const SABERES = [
   { a: 'elec', k: 'ohm:cap:c1', g: 'chrono-ohm', d: NOM_OHM.c1, s: T2('Sé qué es la corriente eléctrica y cómo se mide su intensidad en amperios.', 'Je sais ce qu’est le courant électrique et comment mesurer son intensité en ampères.'), fr: C4PC + ' (5e-4e)', es: 'Física y Química · 2.º ESO' },
   { a: 'elec', k: 'ohm:cap:c2', g: 'chrono-ohm', d: NOM_OHM.c2, s: T2('Sé calcular la tensión, la intensidad o la resistencia con la ley de Ohm (U = R × I).', 'Je sais calculer la tension, l’intensité ou la résistance avec la loi d’Ohm (U = R × I).'), fr: C4PC + ' (4e-3e)', es: 'Física y Química · 2.º-3.º ESO' },
@@ -203,6 +224,12 @@ const SABERES = [
   { a: 'taller', k: 'ref:r1', g: 'refugio', d: NOM_REF.r1, s: T2('Sé calcular la resistencia que protege un LED y elegir la comercial adecuada.', 'Je sais calculer la résistance qui protège une LED et choisir la valeur du commerce qui convient.'), fr: C4PC + ' et Technologie', es: 'Tecnología y Digitalización · 3.º ESO' },
   { a: 'taller', k: 'ref:r2', g: 'refugio', d: NOM_REF.r2, s: T2('Sé calcular si una batería aguanta toda la noche (energía en vatios hora).', 'Je sais calculer si une batterie tient toute la nuit (énergie en wattheures).'), fr: C4PC + ' (3e)', es: 'Física y Química · 3.º ESO' },
   { a: 'taller', k: 'ref:r3', g: 'refugio', d: NOM_REF.r3, s: T2('Sé encontrar con un multímetro dónde se ha cortado un circuito.', 'Je sais trouver avec un multimètre où un circuit est coupé.'), fr: C4PC + ' et Technologie', es: 'Tecnología y Digitalización · 2.º-3.º ESO' },
+  { a: 'hist', k: 'lum:m:m1', g: 'lumieres', d: NOM_LUM.m1, s: T2('Sé definir las Luces: un movimiento de ideas europeo del siglo XVIII que usa la razón.', 'Je sais définir les Lumières : un mouvement d’idées européen du XVIIIe siècle fondé sur la raison.'), fr: C4H, es: GHE },
+  { a: 'hist', k: 'lum:m:m2', g: 'lumieres', d: NOM_LUM.m2, s: T2('Sé contar la vida de Voltaire con sus fechas: Bastilla, exilio, Prusia, Ferney y su lucha por la tolerancia.', 'Je sais raconter la vie de Voltaire avec ses dates : Bastille, exil, Prusse, Ferney et son combat pour la tolérance.'), fr: C4H, es: GHE },
+  { a: 'hist', k: 'lum:m:m3', g: 'lumieres', d: NOM_LUM.m3, s: T2('Sé las ideas de Montesquieu, Voltaire, Rousseau y Kant, y sus fechas.', 'Je connais les idées de Montesquieu, Voltaire, Rousseau et Kant, et leurs dates.'), fr: C4H, es: GHE },
+  { a: 'hist', k: 'lum:m:m4', g: 'lumieres', d: NOM_LUM.m4, s: T2('Sé qué fue la Enciclopedia (1751-1772) y cómo funcionaba la censura.', 'Je sais ce qu’est l’Encyclopédie (1751-1772) et comment fonctionnait la censure.'), fr: C4H, es: GHE },
+  { a: 'hist', k: 'lum:m:m5', g: 'lumieres', d: NOM_LUM.m5, s: T2('Sé explicar cómo circularon las ideas: salones, cafés, academias, cartas y viajes.', 'Je sais expliquer comment les idées ont circulé : salons, cafés, académies, lettres et voyages.'), fr: C4H, es: GHE },
+  { a: 'hist', k: 'lum:m:m6', g: 'lumieres', d: NOM_LUM.m6, s: T2('Sé comparar las ideas de las Luces con la monarquía absoluta.', 'Je sais comparer les idées des Lumières et la monarchie absolue.'), fr: C4H, es: GHE },
   { a: 'pensar', k: 'phi:cap:tales', g: 'philoquest', d: NOM_PHI.tales, s: T2('Sé mirar lo de siempre con asombro y preguntar por qué, sin conformarme con un «porque sí».', 'Je sais regarder l’ordinaire avec étonnement et demander pourquoi, sans me contenter d’un « parce que ».'), fr: EMC, es: VCE },
   { a: 'pensar', k: 'phi:cap:socrates', g: 'philoquest', d: NOM_PHI.socrates, s: T2('Sé hacer preguntas para pensar mejor con los demás, no para ganar.', 'Je sais poser des questions pour mieux penser avec les autres, pas pour gagner.'), fr: EMC, es: VCE },
   { a: 'pensar', k: 'phi:cap:platon', g: 'philoquest', d: NOM_PHI.platon, s: T2('Sé desconfiar de las apariencias y buscar de dónde viene lo que veo.', 'Je sais me méfier des apparences et chercher d’où vient ce que je vois.'), fr: EMC, es: VCE },
@@ -219,7 +246,7 @@ function ofertaDelDia(ultima, orden, dia) {
   return empate[hash('oferta|' + dia) % empate.length];
 }
 
-const API = { V, JUEGOS, hechos, logros, logrosReflexion, saldo, escala, precio, venta, PLAZOS, HUCHA, interes, depositos, cupoHucha, TITULOS, nombreTitulo, titulosGanados, indice, AREAS, SABERES, ofertaDelDia, hash, PIT_IDS, REF_IDS };
+const API = { V, JUEGOS, hechos, logros, logrosReflexion, saldo, escala, precio, venta, PLAZOS, HUCHA, interes, depositos, cupoHucha, TITULOS, nombreTitulo, titulosGanados, indice, AREAS, SABERES, ofertaDelDia, hash, PIT_IDS, REF_IDS, LUM_IDS };
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 root.CURIO_ECO = API;
 })(typeof window !== 'undefined' ? window : globalThis);

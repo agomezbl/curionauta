@@ -448,6 +448,88 @@ window.CURIO_MENTORES = (function () {
         q('¿Dónde pondrías un fusible para que proteja todo el refugio? ¿Por qué ahí?', 'Où placerais-tu un fusible pour qu’il protège tout le refuge ? Pourquoi là ?'),
         q('Si pudieras añadir un aparato nuevo al refugio, ¿cuál sería y cuánta energía gastaría en una noche?', 'Si tu pouvais ajouter un nouvel appareil au refuge, lequel choisirais-tu, et combien d’énergie consommerait-il en une nuit ?')
       ]
+    },
+
+    /* ============ Le Colporteur des Lumières (Historia 4e) ============ */
+    'lumieres:m1': {
+      nombre: q('Qué son las Luces', 'Ce que sont les Lumières'),
+      dato: q('Kant usó en 1784 la palabra alemana «Aufklärung», que quiere decir «aclarar, iluminar». En inglés se dice «Enlightenment» y en español, «Ilustración».',
+        'En 1784, Kant a employé le mot allemand « Aufklärung », qui veut dire « éclaircir, éclairer ». En anglais, on dit « Enlightenment ».'),
+      preguntas: [
+        q('Explica con tus palabras qué son las Luces, como si se lo contaras a alguien de diez años.', 'Explique avec tes mots ce que sont les Lumières, comme si tu le racontais à quelqu’un de dix ans.'),
+        q('Kant dice «atrévete a pensar por ti mismo». ¿Cuándo te cuesta a ti pensar por tu cuenta en vez de seguir a los demás?', 'Kant dit « ose penser par toi-même ». Quand est-ce difficile pour toi de penser par toi-même au lieu de suivre les autres ?'),
+        q('¿Qué prejuicio de hoy crees que un filósofo de las Luces querría «iluminar»?', 'Quel préjugé d’aujourd’hui un philosophe des Lumières voudrait-il « éclairer », selon toi ?')
+      ]
+    },
+    'lumieres:m2': {
+      nombre: q('La vida de Voltaire', 'La vie de Voltaire'),
+      dato: q('El corazón de Voltaire se conserva en la Biblioteca Nacional de Francia, en París, y su cuerpo descansa en el Panteón desde 1791.',
+        'Le cœur de Voltaire est conservé à la Bibliothèque nationale de France, à Paris, et son corps repose au Panthéon depuis 1791.'),
+      preguntas: [
+        q('Cuenta la vida de Voltaire en cinco fechas, sin mirar. ¿Cuál te ha costado más recordar?', 'Raconte la vie de Voltaire en cinq dates, sans regarder. Laquelle as-tu eu le plus de mal à retenir ?'),
+        q('¿Por qué crees que Voltaire eligió vivir en Ferney, justo al lado de la frontera suiza?', 'Pourquoi Voltaire a-t-il choisi de vivre à Ferney, juste à côté de la frontière suisse, à ton avis ?'),
+        q('En el caso Calas, Voltaire defendió a alguien que no conocía. ¿Por qué crees que lo hizo?', 'Dans l’affaire Calas, Voltaire a défendu quelqu’un qu’il ne connaissait pas. Pourquoi l’a-t-il fait, selon toi ?')
+      ]
+    },
+    'lumieres:m3': {
+      nombre: q('Los filósofos y sus ideas', 'Les philosophes et leurs idées'),
+      dato: q('La separación de poderes de Montesquieu inspiró la Constitución de los Estados Unidos de 1787, que todavía sigue en vigor.',
+        'La séparation des pouvoirs de Montesquieu a inspiré la Constitution des États-Unis de 1787, toujours en vigueur aujourd’hui.'),
+      preguntas: [
+        q('¿Qué podría pasar si una sola persona hiciera las leyes, las aplicara y juzgara a la gente?', 'Que pourrait-il se passer si une seule personne faisait les lois, les appliquait et jugeait les gens ?'),
+        q('¿Con qué filósofo estás más de acuerdo: Montesquieu, Voltaire o Rousseau? ¿Por qué?', 'De quel philosophe te sens-tu le plus proche : Montesquieu, Voltaire ou Rousseau ? Pourquoi ?'),
+        q('Inventa una frase para no confundir nunca la idea de Montesquieu con la de Rousseau.', 'Invente une phrase pour ne jamais confondre l’idée de Montesquieu et celle de Rousseau.')
+      ]
+    },
+    'lumieres:m4': {
+      nombre: q('La Enciclopedia y la censura', 'L’Encyclopédie et la censure'),
+      dato: q('La Enciclopedia tiene unos 72 000 artículos y 11 volúmenes de láminas que muestran los oficios de la época, del panadero al impresor.',
+        'L’Encyclopédie compte environ 72 000 articles et 11 volumes de planches qui montrent les métiers de l’époque, du boulanger à l’imprimeur.'),
+      preguntas: [
+        q('¿Por qué un rey podía tener miedo de un libro que solo reunía conocimientos?', 'Pourquoi un roi pouvait-il avoir peur d’un livre qui rassemblait seulement des connaissances ?'),
+        q('Hoy, ¿se parece Wikipedia a la Enciclopedia de Diderot? ¿En qué sí y en qué no?', 'Aujourd’hui, Wikipédia ressemble-t-elle à l’Encyclopédie de Diderot ? En quoi oui, en quoi non ?'),
+        q('Si tuvieras que escribir un artículo para la Enciclopedia, ¿sobre qué oficio o saber sería?', 'Si tu devais écrire un article pour l’Encyclopédie, sur quel métier ou quel savoir serait-il ?')
+      ]
+    },
+    'lumieres:m5': {
+      nombre: q('Cómo circulan las ideas', 'Comment les idées circulent'),
+      dato: q('El café Procope abrió en París en 1686 y sigue abierto: es uno de los cafés más antiguos de la ciudad.',
+        'Le café Procope a ouvert à Paris en 1686 et il existe toujours : c’est l’un des plus vieux cafés de la ville.'),
+      preguntas: [
+        q('Salones, cafés, academias, cartas, viajes: ¿cuál sería hoy el equivalente de cada uno?', 'Salons, cafés, académies, lettres, voyages : quel serait aujourd’hui l’équivalent de chacun ?'),
+        q('¿Por qué un rey «déspota ilustrado» invitaría a un filósofo que critica a los reyes?', 'Pourquoi un roi « despote éclairé » inviterait-il un philosophe qui critique les rois ?'),
+        q('¿Qué es la opinión pública? Pon un ejemplo de algo que hoy cambie gracias a ella.', 'Qu’est-ce que l’opinion publique ? Donne un exemple de quelque chose qui change aujourd’hui grâce à elle.')
+      ]
+    },
+    'lumieres:m6': {
+      nombre: q('Las Luces frente a la monarquía absoluta', 'Les Lumières contre la monarchie absolue'),
+      dato: q('En 1789, la Declaración de los Derechos del Hombre y del Ciudadano recoge ideas de las Luces: libertad, igualdad y separación de poderes.',
+        'En 1789, la Déclaration des droits de l’homme et du citoyen reprend des idées des Lumières : liberté, égalité et séparation des pouvoirs.'),
+      preguntas: [
+        q('Elige un defecto de la monarquía absoluta y explica qué idea de las Luces lo corrige.', 'Choisis un défaut de la monarchie absolue et explique quelle idée des Lumières le corrige.'),
+        q('¿Qué es una «lettre de cachet»? ¿Por qué les parecía tan injusta a los filósofos?', 'Qu’est-ce qu’une lettre de cachet ? Pourquoi les philosophes la trouvaient-ils si injuste ?'),
+        q('¿Qué idea de las Luces ves hoy en tu vida diaria (en el colegio, en casa, en las noticias)?', 'Quelle idée des Lumières vois-tu aujourd’hui dans ta vie (au collège, à la maison, dans l’actualité) ?')
+      ]
+    },
+    'lumieres:exam': {
+      nombre: q('El examen de prueba', 'L’examen blanc'),
+      dato: q('Quien se pone a prueba recuerda más que quien solo relee: es el «efecto de los tests». Por eso un examen de prueba ayuda tanto.',
+        'On retient mieux en se testant qu’en relisant seulement : c’est « l’effet test ». C’est pour ça qu’un examen blanc aide autant.'),
+      preguntas: [
+        q('¿Qué error del examen de prueba no quieres repetir el día de verdad? ¿Cómo lo vas a evitar?', 'Quelle erreur de l’examen blanc ne veux-tu pas refaire le vrai jour ? Comment vas-tu l’éviter ?'),
+        q('¿Alguna pregunta la fallaste por leer demasiado rápido? ¿Cuál?', 'As-tu raté une question parce que tu as lu trop vite ? Laquelle ?'),
+        q('¿Qué parte de la ficha vas a repasar mañana, y por qué esa?', 'Quelle partie de la fiche vas-tu revoir demain, et pourquoi celle-là ?')
+      ]
+    },
+    'lumieres:general': {
+      nombre: q('El repaso de las Luces', 'La révision des Lumières'),
+      dato: q('Repasar algo varios días seguidos, poco a poco, se recuerda mucho mejor que estudiarlo todo de golpe la víspera.',
+        'Revoir quelque chose plusieurs jours de suite, un peu à la fois, se retient bien mieux que tout apprendre d’un coup la veille.'),
+      preguntas: [
+        q('¿Qué pregunta del repaso de hoy te ha costado más? Explícala ahora sin mirar.', 'Quelle question de la révision d’aujourd’hui t’a donné le plus de mal ? Explique-la maintenant sans regarder.'),
+        q('Di tres fechas de la lección y lo que pasó en cada una.', 'Donne trois dates de la leçon et ce qui s’est passé à chacune.'),
+        q('Si tuvieras que explicar las Luces en un solo minuto, ¿qué dirías?', 'Si tu devais expliquer les Lumières en une seule minute, que dirais-tu ?')
+      ]
     }
   };
 

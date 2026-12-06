@@ -29,6 +29,7 @@ Cada push a `main` despliega solo en 2–3 min. Comprobar con WebFetch añadiend
 | UMBRAL | `UMBRAL-D-D-QUEST` | `umbral.save.v3` |
 | Rutinator v3 (`/rutinator/`) | `RutinatorV3` | `rutineitor.v3.estado` |
 | El Refugio 0.2 (`/refugio/`) | este repo, `site/refugio/` | `curionauta-refugio-0.1` (ficha: `docs/REFUGIO.md`; ES/FR; ya sale en la Estación) |
+| Le Colporteur des Lumières 1.0 beta (`/juegos/lumieres/`) | este repo, `site/juegos/lumieres/` | `curionauta-lumieres-v1` (ficha: `docs/LUMIERES.md`; repaso de Historia 4e en francés con ayuda en español) |
 | Estación | — | `estacion-nil-v1` (se mantiene para la mudanza desde `agomezbl/estacion-nil`) |
 
 Un juego nuevo necesita: entrada en `tools/montar.sh`, lector en `GAMES` de `app.js`, temas en `mentores.js`
@@ -57,10 +58,11 @@ y sus logros, saberes y títulos en `economia.js`.
 
 ## Pruebas (deben pasar antes de subir)
 ```
-LOCAL=/home/claude bash tools/montar.sh && node tools/test.js     # 253 comprobaciones, navegador real
+LOCAL=/home/claude bash tools/montar.sh && node tools/test.js     # 264 comprobaciones, navegador real
 node tools/test-economia.js                                        # las cuentas: logros, mercado, hucha, títulos, pasaporte (46)
 node tools/test-mudanza.js ../estacion-nil                         # aviso de la Estación antigua → la nueva
 node tools/test-refugio.js                                         # El Refugio: los tres retos tocando la escena, y el francés (47)
+node tools/test-lumieres.js                                        # Le Colporteur des Lumières: misión, repaso, Censor, examen, ficha, padres, PC y móvil (54)
 AXE=/ruta/axe.min.js node tools/test-accesibilidad.js              # WCAG 2.1 AA
 PGHOST=/socket PGPORT=5499 bash tools/prueba-sql.sh                # reglas de Supabase sobre Postgres local (59, con el monedero y el panel)
 ```

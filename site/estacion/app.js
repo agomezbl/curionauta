@@ -303,6 +303,8 @@ const pick2 = a => a[L === 'fr' ? 1 : 0];
 const PIT_IDS = ['c1', 'c2', 'c3', 'c7', 'c4', 'c8', 'c9', 'c10', 'c5', 'c6'];
 const hash = s => { let h = 0; s = String(s || ''); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; };
 const REF_KEY = 'curionauta-refugio-0.1', REF_IDS = ['r1', 'r2', 'r3'];
+const LUM_KEY = 'curionauta-lumieres-v1', LUM_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'];
+const R_LUM = [[0, ['Velita', 'Petite chandelle']], [150, ['Vela', 'Bougie']], [400, ['Farolillo', 'Lanterne']], [800, ['Farola', 'Réverbère']], [1300, ['Faro', 'Phare']], [2000, ['Sol de las Luces', 'Soleil des Lumières']]];
 const REF_NOMBRES = [['Luz de emergencia', 'Éclairage de secours'], ['¿Aguanta la noche?', 'Ça tient toute la nuit ?'], ['El cable cortado', 'Le câble coupé']];
 const GAMES = [
   { id: 'chrono-ohm', name: 'Chrono-Ohm', sub: ['Electricidad · viaje en el tiempo', 'Électricité · voyage dans le temps'], url: '../juegos/chrono-ohm/', color: '#f2a65a', unit: ['misiones', 'missions'],
@@ -370,6 +372,27 @@ const GAMES = [
       if (nuevos.length) return { topic: nuevos[nuevos.length - 1], n: nuevos.length, unit: 'challenge', xp: nuevos.length * 40, hard: b.q - (a.q || 0) >= 2 };
       if (b.st > (a.st || 0)) return { topic: 'general', n: 0, unit: '', xp: 0, hard: false };                      // ha avanzado pasos de un reto
       if (b.st >= REF_IDS.length * 10 && b.m !== a.m) return { topic: 'general', n: 0, unit: 'session', xp: 0, hard: false };   // modo libre: ha montado algo distinto
+      return null;
+    } },
+  /* Le Colporteur des Lumières: repaso de Historia (4e, programa francés) en seis misiones + examen blanco sobre 20.
+     El contenido va en francés con ayuda en español. Cada misión (farol) cuenta como una misión nueva. */
+  { id: 'lumieres', name: 'Le Colporteur des Lumières', sub: ['Historia 4e · La Europa de las Luces', 'Histoire 4e · L’Europe des Lumières'], url: '../juegos/lumieres/', color: '#f2b84b', unit: ['misiones', 'missions'],
+    read() {
+      const s = read(LUM_KEY); if (!s || !(s.xp || s.intro)) return null; const m = s.m || {};
+      const done = LUM_IDS.filter(k => m[k] && m[k].done).length, stars = LUM_IDS.reduce((a, k) => a + ((m[k] && m[k].stars) || 0), 0);
+      const ex = Array.isArray(s.exam) && s.exam.length ? s.exam[s.exam.length - 1] : null;
+      return { xp: s.xp || 0, done, total: LUM_IDS.length, stars, label: ex ? pick2(['Examen de prueba', 'Examen blanc']) + ' ' + ex.note + '/20' : pick2(rankOf(R_LUM, s.xp)), at: s.savedAt || 0 };
+    },
+    snap() {
+      const s = read(LUM_KEY); if (!s) return null; const m = {}; LUM_IDS.forEach(k => (m[k] = s.m && s.m[k] && s.m[k].done ? (s.m[k].stars || 1) : 0));
+      const ex = Array.isArray(s.exam) && s.exam.length ? s.exam[s.exam.length - 1] : null;
+      return { xp: s.xp || 0, m, ex: ex ? ex.at : 0, note: ex ? ex.note : 0 };
+    },
+    diff(a, b) {
+      const nuevos = LUM_IDS.filter(k => b.m[k] && !(a.m && a.m[k])), xp = Math.max(0, b.xp - (a.xp || 0));
+      if (nuevos.length) return { topic: nuevos[nuevos.length - 1], n: nuevos.length, unit: 'mission', xp, hard: nuevos.some(k => b.m[k] < 2) };
+      if (b.ex && b.ex !== a.ex) return { topic: 'exam', n: 0, unit: 'session', xp, hard: b.note < 12 };
+      if (xp > 0) return { topic: 'general', n: 0, unit: 'session', xp, hard: false };
       return null;
     } }
 ];
@@ -984,7 +1007,7 @@ function renderRut() {
 const SVG_E = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L5 13h6l-1 9 8-12h-6z" fill="currentColor"/></svg>';
 const SVG_C = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="currentColor"/></svg>';
 const SVG_H = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a7 6 0 0 1 7-6h3a6 6 0 0 1 5.7 4H21v4h-1.6a6 6 0 0 1-2.4 2.6V19h-3v-1.5h-3V19H8v-2.3A6 6 0 0 1 4 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 6.5h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16.5" cy="11" r="1" fill="currentColor"/></svg>';
-const JCOL = { 'chrono-ohm': '#f2a65a', pitagoras: '#ffd27a', philoquest: '#7ec8ff', umbral: '#c77dff', refugio: '#6fd99a', cuaderno: '#5ee0ff', '': '#ffd27a' };
+const JCOL = { 'chrono-ohm': '#f2a65a', pitagoras: '#ffd27a', philoquest: '#7ec8ff', umbral: '#c77dff', refugio: '#6fd99a', lumieres: '#f2b84b', cuaderno: '#5ee0ff', '': '#ffd27a' };
 const num = n => (n < 0 ? '−' : '') + Math.abs(Math.round(n)).toLocaleString(LOC());
 /* cantidad con su icono; sign: pone el + delante de lo ganado */
 const cur = (n, k, sign) => `<span class="cur ${k}${n < 0 ? ' neg' : ''}">${k === 'e' ? SVG_E : SVG_C}<b>${sign && n > 0 ? '+' : ''}${num(n)}</b><span class="sr"> ${esc(t(k === 'e' ? 'w.energy' : 'w.crystals'))}</span></span>`;
@@ -1269,7 +1292,7 @@ async function checkMove() {
   let data = null; try { data = await readMove(location.hash); } catch (e) { data = null; }
   history.replaceState(null, '', location.pathname + location.search);
   if (!data || typeof data !== 'object' || !data.keys) { modal(`<h3>${esc(t('mv.title'))}</h3><p>${esc(t('mv.bad'))}</p><div class="row"><button class="btn pri" id="mvX">${esc(t('btn.ok'))}</button></div>`, c => { $('#mvX').onclick = c; }); return; }
-  const names = { 'chrono-ohm-v1': 'Chrono-Ohm', 'expedicion-pitagoras-v1': 'La Expedición Pitágoras', 'philoquest.v3.store': 'PhiloQuest', 'umbral.save.v3': 'UMBRAL', 'curionauta-refugio-0.1': 'El Refugio', 'rutineitor.v3.estado': 'Rutinator', [KEY]: t('mv.station') };
+  const names = { 'chrono-ohm-v1': 'Chrono-Ohm', 'expedicion-pitagoras-v1': 'La Expedición Pitágoras', 'philoquest.v3.store': 'PhiloQuest', 'umbral.save.v3': 'UMBRAL', 'curionauta-refugio-0.1': 'El Refugio', 'curionauta-lumieres-v1': 'Le Colporteur des Lumières', 'rutineitor.v3.estado': 'Rutinator', [KEY]: t('mv.station') };
   const rows = Object.keys(data.keys).filter(k => typeof data.keys[k] === 'string' && !/auth|sb-|fake-sess/i.test(k)).map(k => {
     const mine = localStorage.getItem(k); const keepMine = mine && k !== KEY && progressOf(k, mine) >= progressOf(k, data.keys[k]);
     return { k, name: names[k] || k, keepMine };

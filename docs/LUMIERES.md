@@ -1,0 +1,34 @@
+# Le Colporteur des Lumières — ficha
+
+Repaso gamificado de **Historia 4e (programa francés): « L'Europe des Lumières »**, hecho a partir de la *fiche de révision*
+del colegio (cronología, vocabulario y competencias). Contenido **en francés** (la lengua del examen) con **ayuda en español**
+opcional en cada pantalla. Pensado para un alumno de 13 años al que le cuesta mantener la atención y que a veces lee las
+preguntas demasiado rápido.
+
+- Dirección: `/juegos/lumieres/` · código: `site/juegos/lumieres/` (`data.js` contenido, `app.js` motor, `index.html` estilos)
+- Guardado: `localStorage` **`curionauta-lumieres-v1`** (no cambiar sin migración: la Estación lo lee)
+- Prueba: `node tools/test-lumieres.js` (sirve `site/`; con `ROOT=dist` prueba lo montado)
+
+## Método (por qué está hecho así)
+1. **Misiones cortas** (~8 min): una lección «vivida» en tarjetas (Paris 1750, la vida de Voltaire…) y luego ejercicios.
+2. **Recordar sin mirar + repetición espaciada**: cada pregunta tiene una caja 0-4 (vuelve a los 0, 1, 2, 3, 5 días).
+   La «Révision du jour» trae lo que toca; lo fallado en una misión vuelve al final de la misma misión.
+3. **Lectura atenta**: en las preguntas con trampa (`kw` en `data.js`: «mort», «pas», «textes»…) primero hay que tocar
+   la palabra que puede hacer caer en la trampa. Deja de pedirse tras dos aciertos seguidos en esa pregunta.
+4. **Formatos como en el examen**: QCM, vrai/faux, escribir el año, ordenar la frise, relacionar, clasificar en el tableau
+   Monarchie absolue / Lumières y **redacción** con corrección por elementos clave + respuesta modelo.
+5. **Défi du Censeur** (vrai/faux en 60 s) y **examen blanc** (16 preguntas + 1 redacción = nota /20, sin corrección hasta el final).
+6. **Fiche** imprimable con todo el curso, **plan de 7 días** y **zona de padres** (ES/FR): dominio por apartado,
+   lectura atenta, preguntas más falladas, tiempo por día y notas.
+
+## Estación
+- Tarjeta en Juegos (6 misiones), mentor (temas `lumieres:m1…m6`, `lumieres:exam`, `lumieres:general` en `mentores.js`).
+- Economía (`economia.js`): farol 25 ⚡, tres estrellas +10 ⚡, seis faroles 2 💎, examen ≥ 16/20 → 20 ⚡ + 1 💎.
+  Títulos «Buhonero/a de las Luces» y «Mente Ilustrada». Área nueva del Pasaporte: **Historia** (6 saberes, Cycle 4 · Histoire 4e / 4.º ESO).
+
+## Historial
+- **v1.0 beta (06/12/2026)**: primera versión. 6 misiones, 67 preguntas, Censor, examen blanco, ficha, plan, padres.
+
+## Ideas pendientes
+- Voces pregrabadas en francés (hoy usa la voz del navegador con el botón 🔊).
+- Otras lecciones de Historia 4e con el mismo motor (Révolution française, Empire…): solo cambia `data.js`.

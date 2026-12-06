@@ -151,7 +151,7 @@ const desborde = p => p.evaluate(() => document.documentElement.scrollWidth - do
     await ctx.close();
   }
   /* ---------- 2d. pestaña «Volver a la Estación» en cada juego ---------- */
-  for (const u of ['/juegos/chrono-ohm/', '/juegos/pitagoras/', '/juegos/philoquest/', '/juegos/umbral/', '/rutinator/', '/refugio/']) {
+  for (const u of ['/juegos/chrono-ohm/', '/juegos/pitagoras/', '/juegos/philoquest/', '/juegos/umbral/', '/rutinator/', '/refugio/', '/juegos/lumieres/']) {
     const { ctx, p } = await nuevaPagina(b, VPS[0], { tag: 'volver' + u });
     await p.goto(BASE + u); await p.waitForTimeout(1500);
     const ok = await p.evaluate(() => { const h = document.querySelector('[data-curionauta="volver"]'); const a = h && h.shadowRoot && h.shadowRoot.querySelector('a'); if (!a) return null; const r = a.getBoundingClientRect(); return { href: a.getAttribute('href'), visible: r.right > 20 && r.right < 60 }; });
@@ -183,6 +183,35 @@ const desborde = p => p.evaluate(() => document.documentElement.scrollWidth - do
     check(/El Refugio/.test(mf) && /Le câble coupé et le multimètre|Macadie/.test(mf), `refugio: el mentor lo comenta en francés («${mf.slice(0, 110)}…»)`);
     await p.screenshot({ path: path.join(SH, 'est-refugio-fr.png'), fullPage: true });
     check(await desborde(p) <= 1, 'refugio: la Estación no desborda en móvil con la tarjeta nueva');
+    await ctx.close();
+  }
+  /* ---------- 2e-bis. Le Colporteur des Lumières en la Estación: tarjeta, misiones, examen y mentor ---------- */
+  {
+    const { ctx, p } = await nuevaPagina(b, VPS[0], { tag: 'lumieres' });
+    await p.goto(BASE + '/estacion/'); await p.waitForTimeout(500);
+    const card = () => p.evaluate(() => { const a = [...document.querySelectorAll('#games .game')].find(x => /Colporteur des Lumières/.test(x.textContent)); return a ? { txt: a.textContent.replace(/\s+/g, ' ').trim(), href: a.querySelector('a').getAttribute('href') } : null; });
+    let c = await card(); check(c && /Aún sin empezar/.test(c.txt) && c.href === '../juegos/lumieres/', `lumières: tarjeta en la Estación sin empezar (${c && c.txt.slice(0, 80)})`);
+    check((await p.request.get(BASE + '/juegos/lumieres/')).ok() && (await p.request.get(BASE + '/juegos/lumieres/data.js')).ok(), 'lumières: /juegos/lumieres/ responde');
+    await p.click('#mChoose'); await p.click('[data-m="astrolabio"]');
+    const L0 = { v: 1, intro: true, xp: 10, m: {}, cards: {}, exam: [], savedAt: Date.now() };
+    await p.evaluate(r => { localStorage.setItem('curionauta-lumieres-v1', JSON.stringify(r)); document.dispatchEvent(new Event('visibilitychange')); }, L0); await p.waitForTimeout(400);
+    c = await card(); check(c && /0\/6 misiones/.test(c.txt) && /Velita/.test(c.txt), `lumières: empezado, rango «Velita» (${c && c.txt.slice(0, 90)})`);
+    const L1 = Object.assign({}, L0, { xp: 180, m: { m1: { done: 1, stars: 3, best: 1, at: 1 }, m2: { done: 1, stars: 2, best: .8, at: 2 } }, savedAt: Date.now() });
+    await p.evaluate(r => { localStorage.setItem('curionauta-lumieres-v1', JSON.stringify(r)); document.dispatchEvent(new Event('visibilitychange')); }, L1); await p.waitForTimeout(400);
+    c = await card(); check(c && /2\/6 misiones/.test(c.txt) && /180 XP/.test(c.txt) && /★ 5/.test(c.txt), `lumières: dos faroles → 2/6, 180 XP, 5 estrellas (${c && c.txt.slice(0, 100)})`);
+    const mt = (await p.textContent('#mentorBox')).replace(/\s+/g, ' ');
+    check(/Colporteur des Lumières/.test(mt) && /Panteón|corazón de Voltaire/.test(mt), `lumières: el mentor comenta la vida de Voltaire («${mt.slice(0, 120)}…»)`);
+    const led = await p.evaluate(() => __EST.S.led.filter(x => /^lum:/.test(x.k)).map(x => x.k).sort().join());
+    check(led === 'lum:m:m1,lum:m:m2,lum:s3:m1', `lumières: el monedero apunta los faroles una vez (${led})`);
+    await p.screenshot({ path: path.join(SH, 'est-lumieres.png'), fullPage: true });
+    const L2 = Object.assign({}, L1, { xp: 1400, exam: [{ at: Date.now(), note: 17 }], savedAt: Date.now() });
+    await p.evaluate(r => { localStorage.setItem('curionauta-lumieres-v1', JSON.stringify(r)); __EST.setLang('fr'); document.dispatchEvent(new Event('visibilitychange')); }, L2); await p.waitForTimeout(400);
+    c = await card(); check(c && /Examen blanc 17\/20/.test(c.txt) && /Histoire 4e/.test(c.txt), `lumières: en francés con la nota del examen blanco (${c && c.txt.slice(0, 100)})`);
+    const mf = (await p.textContent('#mentorBox')).replace(/\s+/g, ' ');
+    check(/effet test|examen blanc/i.test(mf), `lumières: el mentor comenta el examen en francés («${mf.slice(0, 110)}…»)`);
+    const led2 = await p.evaluate(() => __EST.S.led.filter(x => x.k === 'lum:examen').length);
+    check(led2 === 1, 'lumières: 17/20 → premio del examen apuntado');
+    check(await desborde(p) <= 1, 'lumières: la Estación no desborda con la tarjeta nueva');
     await ctx.close();
   }
   /* ---------- 2f. Estación v3: monedero, mercado, hucha, Pasaporte, avatar y fondos ---------- */
@@ -256,8 +285,8 @@ const desborde = p => p.evaluate(() => document.documentElement.scrollWidth - do
     check((await p.$$('#v-monedero .c-mov .nlist li')).length >= 8, `${T}: lista de movimientos`);
     // pasaporte
     await ir('pasaporte'); const pas = (await p.textContent('#pasBox')).replace(/\s+/g, ' ');
-    check(/Sé qué es la corriente eléctrica/.test(pas) && /Demostrado en Chrono-Ohm · París 1820/.test(pas) && /1 de 27/.test(pas) && /Cycle 4 · Physique-chimie/.test(pas) && /2\.º ESO/.test(pas), `${T}: Pasaporte con el saber demostrado, dónde y su equivalencia escolar`);
-    check((await p.$$('#pasBox .tit.got')).length === 2 && (await p.$$('#pasBox .tit.lock')).length === 16, `${T}: títulos ganados y por ganar`);
+    check(/Sé qué es la corriente eléctrica/.test(pas) && /Demostrado en Chrono-Ohm · París 1820/.test(pas) && /1 de 33/.test(pas) && /Cycle 4 · Physique-chimie/.test(pas) && /2\.º ESO/.test(pas), `${T}: Pasaporte con el saber demostrado, dónde y su equivalencia escolar`);
+    check((await p.$$('#pasBox .tit.got')).length === 2 && (await p.$$('#pasBox .tit.lock')).length === 18, `${T}: títulos ganados y por ganar`);
     check(!(await p.isVisible('#pasBox details.pend .sab')), `${T}: lo que falta por demostrar va plegado`);
     await p.click('#pasBox details.pend summary'); await p.waitForTimeout(100); check(await p.isVisible('#pasBox details.pend .sab'), `${T}: y se despliega al tocarlo`);
     await p.click('#pasBox [data-tit="ohm-chispa"]'); await p.waitForTimeout(150);

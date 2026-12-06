@@ -25,6 +25,10 @@ L = ECO.logros(ECO.hechos(lector({ 'curionauta-refugio-0.1': { done: { r1: 'x', 
 check(suma(L).e === 80 && suma(L).c === 0, 'El Refugio: dos retos → 80 ⚡');
 L = ECO.logros(ECO.hechos(lector({ 'curionauta-refugio-0.1': { done: { r1: 'x', r2: 'x', r3: 'x' } } })));
 check(suma(L).e === 120 && suma(L).c === 2, 'El Refugio: los tres retos → 120 ⚡ y 2 💎');
+L = ECO.logros(ECO.hechos(lector({ 'curionauta-lumieres-v1': { m: { m1: { done: 1, stars: 3 }, m2: { done: 1, stars: 1 }, m3: { done: 0 } }, exam: [{ note: 15 }] } })));
+check(L.length === 3 && L.some(x => x.k === 'lum:m:m1' && x.e === 25) && L.some(x => x.k === 'lum:s3:m1' && x.e === 10) && L.some(x => x.k === 'lum:m:m2') && !L.some(x => x.k === 'lum:examen'), 'Lumières: dos faroles (uno con tres estrellas) y un 15/20 que aún no da premio');
+L = ECO.logros(ECO.hechos(lector({ 'curionauta-lumieres-v1': { m: { m1: { done: 1, stars: 1 }, m2: { done: 1 }, m3: { done: 1 }, m4: { done: 1 }, m5: { done: 1 }, m6: { done: 1 } }, exam: [{ note: 16 }, { note: 99 }] } })));
+check(L.some(x => x.k === 'lum:todo' && x.c === 2) && L.some(x => x.k === 'lum:examen' && x.e === 20 && x.c === 1), 'Lumières: los seis faroles dan 2 💎 y el examen ≥ 16/20 da 20 ⚡ + 1 💎 (una nota imposible no cuenta)');
 L = ECO.logros(ECO.hechos(lector({ 'umbral.save.v3': { chIdx: 2 } })));
 check(suma(L).e === 60 && suma(L).c === 1, 'UMBRAL: dos mazmorras → 60 ⚡ y 1 💎');
 check(ECO.logros(ECO.hechos(lector({ 'chrono-ohm-v1': 'roto', 'expedicion-pitagoras-v1': 7, 'umbral.save.v3': { chIdx: 'x' } }))).length === 0, 'partidas estropeadas: no paga nada y no falla');
@@ -76,7 +80,7 @@ check(ECO.nombreTitulo(T, 'es', 'm') === 'Guardián de la Red' && ECO.nombreTitu
 check(ECO.TITULOS.every(x => ['es', 'fr'].every(l => ['m', 'f', 'n'].every(g => ECO.nombreTitulo(x, l, g))) && x.como.es && x.como.fr) && new Set(ECO.TITULOS.map(x => x.id)).size === ECO.TITULOS.length, `títulos: los ${ECO.TITULOS.length} tienen nombre y «cómo se gana» en los dos idiomas`);
 
 /* ---- 6. Pasaporte ---- */
-const TODO = { 'chrono-ohm-v1': { ch: {}, ach: {} }, 'expedicion-pitagoras-v1': { stars: {}, relics: {} }, 'philoquest.v3.store': { slots: { a: { done: {} } } }, 'curionauta-refugio-0.1': { done: { r1: 1, r2: 1, r3: 1 } }, 'umbral.save.v3': { chIdx: 3 } };
+const TODO = { 'chrono-ohm-v1': { ch: {}, ach: {} }, 'expedicion-pitagoras-v1': { stars: {}, relics: {} }, 'philoquest.v3.store': { slots: { a: { done: {} } } }, 'curionauta-refugio-0.1': { done: { r1: 1, r2: 1, r3: 1 } }, 'umbral.save.v3': { chIdx: 3 }, 'curionauta-lumieres-v1': { m: { m1: { done: 1, stars: 3 }, m2: { done: 1, stars: 1 }, m3: { done: 1, stars: 2 }, m4: { done: 1, stars: 3 }, m5: { done: 1, stars: 3 }, m6: { done: 1, stars: 3 } }, exam: [{ at: 1, note: 12 }, { at: 2, note: 17 }] } };
 for (let i = 1; i <= 9; i++) TODO['chrono-ohm-v1'].ch['c' + i] = { stars: { a: 3 }, complete: true };
 ECO.PIT_IDS.forEach(c => { TODO['expedicion-pitagoras-v1'].stars[c] = 3; });
 ['tales', 'socrates', 'platon', 'aristoteles', 'diogenes', 'confucio', 'epicteto', 'hipatia', 'descartes', 'kant'].forEach(f => { TODO['philoquest.v3.store'].slots.a.done[f] = { stars: 3 }; });
@@ -85,7 +89,7 @@ const huerfanos = ECO.SABERES.filter(x => !todas.has(x.k)).map(x => x.k);
 check(huerfanos.length === 0, `pasaporte: cada saber se puede demostrar con un logro real de un juego (${huerfanos.join(', ') || 'todos'})`);
 check(ECO.SABERES.every(x => x.s.es && x.s.fr && x.fr && x.es && x.d && ECO.AREAS.some(a => a.id === x.a) && ECO.JUEGOS[x.g]), `pasaporte: los ${ECO.SABERES.length} saberes tienen texto ES/FR, área, juego y equivalencia escolar`);
 check(new Set(ECO.SABERES.map(x => x.k)).size === ECO.SABERES.length, 'pasaporte: ningún logro demuestra dos saberes');
-const alcanz = ECO.TITULOS.filter(t => !t.g || ['chrono-ohm', 'pitagoras', 'philoquest', 'refugio', 'umbral'].includes(t.g));
+const alcanz = ECO.TITULOS.filter(t => !t.g || ['chrono-ohm', 'pitagoras', 'philoquest', 'refugio', 'umbral', 'lumieres'].includes(t.g));
 const ledTodo = [...todas].map(k => ({ k })).concat([{ k: 'pit:rel:leyenda' }, { k: 'ohm:med:tycoon' }]);
 check(alcanz.every(t => ECO.titulosGanados(ledTodo).includes(t.id) || /^(hucha-oro|mercado)$/.test(t.id)), 'títulos: todos los de juegos se pueden ganar terminándolos');
 

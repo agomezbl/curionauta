@@ -56,6 +56,20 @@ async function audit(p, nombre) {
       await p2.click('#btnReset'); await p2.waitForTimeout(150); total += await audit(p2, `${vp.n} refugio ${loc}: ventana`);
       await c2.close();
     }
+    // Le Colporteur des Lumières: introducción, inicio, lección, palabra clave, ejercicios con corrección, ficha, padres y Censor
+    { const c3 = await b.newContext({ viewport: { width: vp.w, height: vp.h }, locale: 'es-ES' }); const p3 = await c3.newPage(); const L = `${vp.n} lumières`;
+      await p3.goto(B + '/juegos/lumieres/'); await p3.waitForTimeout(300); total += await audit(p3, `${L}: introducción`);
+      await p3.evaluate(() => { const S = __LUM.S; S.intro = true; S.m = { m1: { done: 1, stars: 2, best: .8, at: 1 }, m2: { done: 1, stars: 3, best: 1, at: 1 } }; S.xp = 300; S.cards = { m1a: { b: 0, due: '2000-01-01', ok: 0, ko: 1, kwOk: 0 } }; __LUM.save(); __LUM.home(); });
+      await p3.waitForTimeout(150); total += await audit(p3, `${L}: inicio`);
+      await p3.click('[data-go="mission:m2"]'); await p3.click('.esbtn'); await p3.waitForTimeout(100); total += await audit(p3, `${L}: lección con ayuda ES`);
+      for (let i = 0; i < 8; i++) { await p3.click('#nx'); await p3.waitForTimeout(30); }
+      for (let k = 0; k < 14 && !(await p3.$('.kw')); k++) { if (await p3.$('.opt')) await p3.click('.opt >> nth=0'); else if (await p3.$('#yin')) { await p3.fill('#yin', '1700'); await p3.click('#yf button'); } else if (await p3.$('#pool')) { while (await p3.$('#pool .chipb')) await p3.click('#pool .chipb >> nth=0'); await p3.click('#chk'); } else break; await p3.waitForTimeout(60); if (await p3.$('#cont')) { if (k === 0) total += await audit(p3, `${L}: corrección`); await p3.click('#cont'); } await p3.waitForTimeout(60); }
+      if (await p3.$('.kw')) { total += await audit(p3, `${L}: palabra clave`); await p3.click('.kw >> nth=0'); await p3.waitForTimeout(80); total += await audit(p3, `${L}: palabra clave corregida`); }
+      await p3.evaluate(() => __LUM.route('fiche')); await p3.waitForTimeout(100); total += await audit(p3, `${L}: ficha`);
+      await p3.evaluate(() => __LUM.route('parents')); await p3.waitForTimeout(100); total += await audit(p3, `${L}: padres`);
+      await p3.evaluate(() => __LUM.route('censeur')); await p3.waitForTimeout(100); await p3.click('#go'); await p3.waitForTimeout(100); total += await audit(p3, `${L}: Censor`);
+      await p3.evaluate(() => __LUM.route('settings')); await p3.waitForTimeout(100); total += await audit(p3, `${L}: ajustes`);
+      await c3.close(); }
   }
   console.log(`\n${total ? '✗' : '✓'} total: ${total} problemas`); srv.close(); await b.close(); process.exit(total ? 1 : 0);
 })();
