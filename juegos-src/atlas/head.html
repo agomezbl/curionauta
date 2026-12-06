@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="L’Atlas des Nombres : jeu de mathématiques de 4e (proportionnalité, relatifs, fractions, puissances, calcul littéral, équations, Pythagore, statistiques).">
+<meta name="theme-color" content="#0c5866">
+<title>L’Atlas des Nombres</title>
+<style>
+@font-face{font-family:Lexend;font-weight:400;font-display:swap;src:url(/fonts/lexend-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Lexend;font-weight:500 600;font-display:swap;src:url(/fonts/lexend-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Lexend;font-weight:700;font-display:swap;src:url(/fonts/lexend-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:'Lilita One';font-weight:400;font-display:swap;src:url(/fonts/lilita-one-latin-400-normal.woff2) format("woff2")}
+/* VOICE: une aventure de cartographe, chaleureuse, claire, jamais infantile (13–14 ans).
+   IDEA: un atlas marin effacé par le brouillard ; chaque bonne réponse redessine une île.
+   PICTURE: la carte des 8 îles (SVG) avec brouillard, route pointillée et bateau ; Mira la chouette.
+   COLOUR and TYPE: mer turquoise profonde, sable, corail en accent, or pour les étoiles ; Lilita One pour les titres, Lexend (lisibilité) pour tout le reste.
+   LAYOUT: écrans pleine largeur : titre, carte, mission (carte-question sur papier), bilan. Tout s'empile sous 600px. */
+:root{--sea:#0c5866;--sea2:#083f4a;--sea3:#0f6f7f;--sand:#f5e2b0;--paper:#fffdf7;--ink:#1c2b31;--mut:#56686e;--coral:#ff6b3d;--gold:#ffc83d;--ok:#16935f;--bad:#cf3f3f;--key:#ffe36b;--ask:#cfe9ff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}html{background:#083f4a}[hidden]{display:none!important}
+body{background:radial-gradient(1200px 600px at 20% -10%,#14808f 0,transparent 60%),linear-gradient(180deg,var(--sea) 0,var(--sea2) 900px,var(--sea2) 100%);color:#fff;font:17px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:'Lilita One',Lexend,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance;letter-spacing:.2px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scr{display:none;max-width:1180px;margin:0 auto;padding:clamp(14px,3vw,32px) max(3vw,14px) 48px}.scr.on{display:block}
+.btn{border:0;border-radius:14px;padding:12px 20px;min-height:46px;font-weight:600;background:var(--coral);color:#fff;box-shadow:0 4px 0 #b8431f;transition:transform .1s}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b8431f}
+.btn.alt{background:#fff;color:var(--sea2);box-shadow:0 4px 0 #9fb8bd}.btn.ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.25)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="owl" viewBox="0 0 120 130">
+   <ellipse cx="60" cy="122" rx="36" ry="6" fill="#000" opacity=".2"/>
+   <path d="M22 40 L30 10 L46 30 Q60 24 74 30 L90 10 L98 40 Q108 70 96 98 Q84 120 60 120 Q36 120 24 98 Q12 70 22 40Z" fill="#8a5a3b"/>
+   <path d="M34 70 Q60 52 86 70 Q90 100 60 114 Q30 100 34 70Z" fill="#e8c9a0"/>
+   <path d="M44 84q6 4 12 0M64 84q6 4 12 0M50 96q5 4 10 0M60 96q5 4 10 0" stroke="#b88d62" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+   <circle cx="43" cy="52" r="17" fill="#fff"/><circle cx="77" cy="52" r="17" fill="#fff"/>
+   <circle cx="45" cy="54" r="8" fill="#1c2b31"/><circle cx="75" cy="54" r="8" fill="#1c2b31"/>
+   <circle cx="48" cy="51" r="2.6" fill="#fff"/><circle cx="78" cy="51" r="2.6" fill="#fff"/>
+   <path d="M54 64 L60 76 L66 64Z" fill="#ffb02e"/>
+   <path d="M26 40 Q43 26 58 40" stroke="#2c6f77" stroke-width="4" fill="none"/>
+   <circle cx="43" cy="52" r="18.5" fill="none" stroke="#2c6f77" stroke-width="3"/>
+  </symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1 8 3.4 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.6 0 6 3.5 4.5 7.2C19.5 16.4 12 21 12 21z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8q3 4 0 8M18.5 5.5q5 6.5 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5q4-2 9 1 5-3 9-1v14q-4-2-9 1-5-3-9-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 6v14" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 19h5M10.5 22h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ </defs>
+</svg>
+
+<!-- ============ ÉCRAN TITRE ============ -->
+<style>
+.title{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,4vw,48px);align-items:center;min-height:calc(100vh - 80px)}
+.title h1{font-size:clamp(44px,7vw,76px);color:var(--sand)}
+.title .lead{font-size:18px;max-width:34em;color:#dff3f5;margin:14px 0 22px}
+.title .tag{display:inline-block;background:rgba(255,255,255,.12);border-radius:99px;padding:4px 14px;font-size:14px;margin-bottom:14px}
+.namebox{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.namebox input{font:inherit;font-size:17px;padding:11px 14px;border-radius:12px;border:2px solid transparent;min-height:46px;width:min(260px,100%);background:#fff;color:var(--ink)}
+.namebox input:focus{border-color:var(--gold);outline:none}
+.hero{width:100%;height:auto;display:block;filter:drop-shadow(0 20px 30px rgba(0,0,0,.25))}
+.cont{margin-top:16px;font-size:15px;color:#cbe7ea}
+@media(max-width:760px){.title{grid-template-columns:1fr;min-height:0}.title .hero{order:-1;max-width:480px;margin:0 auto}}
+</style>
+<section id="s-title" class="scr on">
+ <div class="title">
+  <div>
+   <span class="tag">Mathématiques · niveau 4e · v1.0 bêta</span>
+   <h1>L’Atlas des Nombres</h1>
+   <p class="lead">Le Grand Brouillard a effacé la carte du monde. Résous les énigmes de chaque île pour la redessiner : proportionnalité, relatifs, fractions, puissances, calcul littéral, équations, Pythagore et statistiques.</p>
+   <form class="namebox" id="nameForm">
+    <label for="nameIn" class="sr">Ton prénom</label>
+    <input id="nameIn" placeholder="Ton prénom" maxlength="20" autocomplete="off">
+    <button class="btn" type="submit" id="startBtn">Commencer l’aventure</button>
+   </form>
+   <p class="cont" id="contLine"></p>
+  </div>
+  <svg class="hero" viewBox="0 0 560 420" role="img" aria-label="Mira la chouette sur une île au milieu de la mer">
+   <defs><radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffc83d" stop-opacity="0"/></radialGradient>
+   <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#13899a"/><stop offset="1" stop-color="#0a4a56"/></linearGradient></defs>
+   <circle cx="430" cy="90" r="90" fill="url(#sun)"/>
+   <rect x="0" y="230" width="560" height="190" rx="24" fill="url(#seaG)"/>
+   <g fill="none" stroke="#7fd3dc" stroke-width="3" stroke-linecap="round" opacity=".5"><path d="M40 300q15-10 30 0t30 0"/><path d="M420 340q15-10 30 0t30 0"/><path d="M300 390q15-10 30 0t30 0"/></g>
+   <ellipse cx="250" cy="300" rx="190" ry="44" fill="#073a44" opacity=".5"/>
+   <path d="M70 290 Q90 220 180 210 Q260 190 330 214 Q420 226 440 286 Q340 312 250 308 Q140 312 70 290Z" fill="#f5e2b0"/>
+   <path d="M120 262 Q150 214 220 212 Q300 200 360 232 Q380 262 330 272 Q240 284 150 278Z" fill="#4cc36b"/>
+   <path d="M150 248 Q190 222 240 226 Q290 224 330 246" fill="none" stroke="#2f9a50" stroke-width="5" stroke-linecap="round"/>
+   <g transform="translate(330 120)"><path d="M10 110 L10 0" stroke="#7a4b2c" stroke-width="5"/><path d="M12 4 L70 22 L12 44Z" fill="#ff6b3d"/><text x="22" y="30" font-family="Lilita One" font-size="16" fill="#fff">4e</text></g>
+   <g transform="translate(150 70)"><path d="M10 0h150a10 10 0 0 1 10 10v92H0V10A10 10 0 0 1 10 0z" fill="#fffdf7" transform="rotate(-6 85 50)"/>
+    <g transform="rotate(-6 85 50)" font-family="Lexend" font-weight="700" fill="#0c5866"><text x="18" y="34" font-size="20">a² + b² = c²</text><text x="18" y="62" font-size="18">× k   ¾   10ⁿ</text><text x="18" y="88" font-size="18" fill="#ff6b3d">2x + 3 = 11</text></g></g>
+   <use href="#owl" x="200" y="160" width="90" height="98"/>
+  </svg>
+ </div>
+</section>
+
+<!-- ============ INTRO / HISTOIRE ============ -->
+<style>
+.story{display:grid;grid-template-columns:160px minmax(0,1fr);gap:24px;align-items:center;max-width:860px;margin:8vh auto 0;background:rgba(0,0,0,.18);border-radius:24px;padding:clamp(18px,4vw,36px)}
+.story svg{width:160px;height:174px}
+.story p{font-size:clamp(19px,2.4vw,23px);line-height:1.5;margin:0 0 20px;min-height:5.2em}
+.story .row{display:flex;gap:10px;flex-wrap:wrap}
+.dots{display:flex;gap:6px;margin-bottom:14px}.dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}.dots i.on{background:var(--gold)}
+@media(max-width:600px){.story{grid-template-columns:1fr;text-align:left}.story svg{width:100px;height:110px}}
+</style>
+<section id="s-intro" class="scr">
+ <div class="story">
+  <svg viewBox="0 0 120 130" aria-hidden="true"><use href="#owl"/></svg>
+  <div><div class="dots" id="introDots"></div><p id="introTxt" aria-live="polite"></p>
+   <div class="row"><button class="btn" id="introNext">Suivant</button><button class="btn ghost" id="introSkip">Passer</button><button class="btn ghost" id="introSay"><svg width="18" height="18" style="vertical-align:-3px"><use href="#i-sound"/></svg> Écouter</button></div></div>
+ </div>
+</section>
+
+<!-- ============ CARTE ============ -->
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.who{display:flex;gap:12px;align-items:center}
+.who svg.av{width:52px;height:56px;flex:none}
+.who b{font-size:19px}.who small{display:block;color:#bfe6ea;font-size:14px}
+.xpbar{height:10px;width:min(240px,50vw);background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;margin-top:5px}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--coral));border-radius:99px;transition:width .6s}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tog{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:8px 12px;min-height:44px;font-size:15px}
+.tog[aria-pressed=false]{opacity:.55}
+.maphead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin:6px 0 10px}
+.maphead h2{font-size:clamp(28px,4vw,40px);color:var(--sand)}
+.maphead p{margin:4px 0 0;color:#cfeef1;max-width:46em}
+.mapbox{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#1593a4,#0b5a68);box-shadow:inset 0 0 80px rgba(0,0,0,.25),0 18px 40px rgba(0,0,0,.25)}
+.mapbox svg{display:block;width:100%;height:auto}
+.isl{cursor:pointer}.isl:focus{outline:none}.isl:focus-visible .sandb,.isl:hover .sandb{stroke:#fff;stroke-width:4}
+.isl text{font-family:Lexend,system-ui,sans-serif;paint-order:stroke;stroke:#0a3f49;stroke-width:4px;stroke-linejoin:round}
+.fog{transition:opacity 1.2s;pointer-events:none}
+.boat{transition:transform 1s ease-in-out}
+.carnetCTA{display:flex;gap:14px;align-items:center;background:var(--paper);color:var(--ink);border-radius:18px;padding:14px 18px;margin:16px 0;flex-wrap:wrap}
+.carnetCTA b{font-size:18px}.carnetCTA p{margin:2px 0 0;color:var(--mut);font-size:15px}.carnetCTA>div{flex:1 1 260px}
+.ilist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:6px}
+.icard{display:flex;gap:12px;align-items:center;text-align:left;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:16px;padding:12px 14px;min-height:64px}
+.icard:hover{background:rgba(255,255,255,.18)}
+.icard .sym{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:700;color:#0a3f49;font-size:17px}
+.icard small{display:block;color:#cfeef1;font-size:14px}
+.stars{display:inline-flex;gap:2px;vertical-align:middle}.stars svg{width:16px;height:16px;fill:rgba(255,255,255,.25)}.stars svg.on{fill:var(--gold)}
+</style>
+<section id="s-map" class="scr">
+ <div class="top">
+  <div class="who"><svg class="av" viewBox="0 0 120 130" aria-hidden="true"><use href="#owl"/></svg><div><b id="pName"></b><small id="pRank"></small><div class="xpbar" title="Expérience"><i id="pXp"></i></div></div></div>
+  <div class="tools">
+   <button class="tog" id="tSound" aria-pressed="true">Sons</button>
+   <button class="tog" id="tVoice" aria-pressed="false">Lecture auto</button>
+   <button class="tog" id="tBadges">Trophées</button>
+   <button class="tog" id="tStory">Histoire</button>
+  </div>
+ </div>
+ <div class="maphead"><div><h2>La carte de l’Atlas</h2><p id="mapMsg">Touche une île pour l’explorer. Chaque étoile gagnée chasse un peu de brouillard.</p></div><div id="mapStats" style="color:#cfeef1;font-size:15px"></div></div>
+ <div class="mapbox"><svg id="map" viewBox="0 0 1000 600" role="group" aria-label="Carte des îles"></svg></div>
+ <div class="carnetCTA"><svg width="54" height="58" viewBox="0 0 120 130" aria-hidden="true"><use href="#owl"/></svg><div><b>Carnet de devoirs</b><p id="carnetLine">Les exercices de ta fiche sur la proportionnalité, avec indices et corrections.</p></div><button class="btn" id="openCarnet">Ouvrir le carnet</button></div>
+ <div class="ilist" id="ilist"></div>
+</section>
+
+<!-- ============ MISSION ============ -->
+<style>
+.ptop{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ptop h2{font-size:clamp(22px,3vw,30px);color:var(--sand)}.ptop small{color:#cfeef1;font-size:15px}
+.meter{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pdots{display:flex;gap:5px}.pdots i{width:14px;height:14px;border-radius:5px;background:rgba(255,255,255,.2)}.pdots i.ok{background:var(--ok)}.pdots i.mid{background:var(--gold)}.pdots i.ko{background:var(--bad)}.pdots i.cur{outline:2px solid #fff}
+.hearts svg{width:22px;height:22px;fill:#ff5c6c}.hearts svg.off{fill:rgba(255,255,255,.2)}
+.combo{background:var(--gold);color:#4a3500;border-radius:99px;padding:3px 12px;font-weight:700;font-size:14px}
+.qcard{background:var(--paper);color:var(--ink);border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.qcard.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.qtools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.qt{display:inline-flex;gap:6px;align-items:center;background:#eef5f5;border:1px solid #d3e3e4;color:var(--sea2);border-radius:12px;padding:8px 12px;min-height:44px;font-size:15px;font-weight:500}
+.qt[aria-pressed=true]{background:var(--key);border-color:#e6c43c;color:#4a3a00}
+.qt svg{width:18px;height:18px}
+.calc{display:inline-block;background:#e7f1ff;color:#1f4f8a;border-radius:8px;padding:2px 10px;font-size:14px;margin-bottom:8px}
+.qctx{margin-bottom:10px}
+.qtxt{font-size:clamp(18px,2.2vw,20px);line-height:1.6}
+.k,.qq{border-radius:5px;padding:0 2px;transition:background .3s,box-shadow .3s}
+.show-keys .k{background:var(--key);box-shadow:0 0 0 2px var(--key)}
+.show-keys .qq{background:var(--ask);box-shadow:0 0 0 2px var(--ask)}
+.qq{font-weight:600}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 3px;font-size:.95em}.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.pt{border-collapse:collapse;margin:12px 0;font-variant-numeric:tabular-nums;max-width:100%}
+.pt th,.pt td{border:2px solid #9cc7cc;padding:8px 14px;text-align:center}.pt th{background:#e2f1f2;text-align:left;font-weight:600}
+.miss{color:var(--coral)}
+.prog{display:inline-block;border:2px solid #8fd09a;background:#ecf8ee;border-radius:10px;padding:8px 16px;margin:10px 0;font-size:17px}
+.figbox{max-width:440px;margin:8px 0}
+.graph,.tri,.scalebar{width:100%;height:auto;display:block}
+.gl{stroke:#cfe0e2;stroke-width:1}.ax{stroke:#1c2b31;stroke-width:2;fill:none}.gt{font:11px Lexend,system-ui,sans-serif;fill:#56686e}.gal{font:600 12px Lexend,system-ui,sans-serif;fill:#1c2b31}.cv{stroke:#e0447a;stroke-width:3;fill:none;stroke-linecap:round}
+.tp{fill:#eaf6f7;stroke:#0c5866;stroke-width:3;stroke-linejoin:round}.ra{fill:none;stroke:#0c5866;stroke-width:2}.tv{font:700 18px Lexend,system-ui,sans-serif;fill:#1c2b31}.ts{font:600 16px Lexend,system-ui,sans-serif;fill:#c2410c}
+.scalebar text{font:700 18px Lexend,system-ui,sans-serif;fill:#1c2b31}.scalebar .small{font:400 13px Lexend,system-ui,sans-serif;fill:#56686e}.scalebar path{fill:none;stroke:#1c2b31;stroke-width:3}
+.card-recette{background:#fff7df;border:2px dashed #e6c26b;border-radius:14px;padding:12px 16px;margin-bottom:10px;font-size:15px}.card-recette .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.ans{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.inp{font:inherit;font-size:18px;padding:10px 12px;border:2px solid #b9d3d6;border-radius:12px;width:170px;min-height:48px;color:var(--ink);background:#fff}
+.inp:focus{border-color:var(--sea3);outline:none;box-shadow:0 0 0 3px #bfe6ea}
+.inp.ok{border-color:var(--ok);background:#e9f8f0}.inp.ko{border-color:var(--bad);background:#fdeeee}
+.unit,.pre{font-weight:600;color:var(--mut)}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 16px;margin-top:16px;width:100%}
+.fields label{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:600;color:var(--mut)}.fields .ln{display:flex;gap:8px;align-items:center}
+.choices{display:grid;gap:10px;margin-top:18px;width:100%}
+.ch{text-align:left;background:#fff;border:2px solid #b9d3d6;color:var(--ink);border-radius:14px;padding:12px 16px;min-height:52px;font-size:17px}
+.ch:hover{border-color:var(--sea3);background:#f3fafb}.ch.ok{border-color:var(--ok);background:#e9f8f0}.ch.ko{border-color:var(--bad);background:#fdeeee;text-decoration:line-through;opacity:.75}
+.fb{margin-top:18px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start}
+.fb svg.m{width:56px;height:60px}
+.bubble{background:#eef6f7;border-radius:16px;padding:12px 16px;font-size:16px}
+.bubble.ok{background:#e6f6ee;border-left:5px solid var(--ok)}.bubble.ko{background:#fff1e6;border-left:5px solid var(--coral)}.bubble.sol{background:#eef3ff;border-left:5px solid #4d7de0}
+.bubble b.t{display:block;margin-bottom:4px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.pts{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font:40px 'Lilita One';color:var(--gold);text-shadow:0 3px 0 #9b6b00;pointer-events:none;animation:up 1s forwards;z-index:50}
+@keyframes up{0%{opacity:0;transform:translate(-50%,-20%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-140%)}}
+@media(max-width:600px){.card-recette .cols{grid-template-columns:1fr}.inp{width:auto;flex:1 1 140px}.fields .inp{flex:1}.ans .btn{width:100%}.fb{grid-template-columns:40px 1fr}.fb svg.m{width:40px;height:44px}}
+</style>
+<section id="s-play" class="scr">
+ <div class="ptop">
+  <div><h2 id="pTitle"></h2><small id="pSub"></small></div>
+  <div class="meter"><div class="pdots" id="pDots"></div><div class="hearts" id="pHearts"></div><span class="combo" id="pCombo" hidden></span><button class="btn ghost" id="quitBtn">Quitter</button></div>
+ </div>
+ <div class="qcard" id="qcard">
+  <div class="qtools">
+   <button class="qt" id="bKeys" aria-pressed="false"><svg><use href="#i-eye"/></svg>Données clés</button>
+   <button class="qt" id="bSay"><svg><use href="#i-sound"/></svg>Écouter</button>
+   <button class="qt" id="bHint"><svg><use href="#i-bulb"/></svg>Indice</button>
+   <button class="qt" id="bRappel"><svg><use href="#i-book"/></svg>Rappel de cours</button>
+  </div>
+  <div id="qread"><span class="calc" id="qcalc" hidden>Calculatrice autorisée</span><div class="qctx" id="qctx"></div><div class="qtxt" id="qtxt"></div></div>
+  <form id="ansForm" autocomplete="off"><div class="ans" id="ans"></div></form>
+  <div id="fb"></div>
+ </div>
+</section>
+
+<!-- ============ BILAN ============ -->
+<style>
+.res{max-width:760px;margin:6vh auto 0;text-align:center;background:rgba(0,0,0,.18);border-radius:26px;padding:clamp(20px,4vw,40px)}
+.res h2{font-size:clamp(34px,5vw,50px);color:var(--sand)}
+.bigstars{display:flex;justify-content:center;gap:10px;margin:18px 0}.bigstars svg{width:clamp(56px,10vw,80px);height:clamp(56px,10vw,80px);fill:rgba(255,255,255,.18)}
+.bigstars svg.on{fill:var(--gold);animation:pop .5s backwards}.bigstars svg:nth-child(2){animation-delay:.25s}.bigstars svg:nth-child(3){animation-delay:.5s}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.rgrid div{background:rgba(255,255,255,.1);border-radius:14px;padding:10px}.rgrid b{display:block;font:28px 'Lilita One';color:var(--gold)}.rgrid span{font-size:14px;color:#cfeef1}
+.res .say{display:flex;gap:12px;align-items:center;text-align:left;background:var(--paper);color:var(--ink);border-radius:16px;padding:12px 16px;margin:12px 0}.res .say svg{width:50px;height:54px;flex:none}
+.newb{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.newb span{background:var(--gold);color:#4a3500;border-radius:99px;padding:5px 14px;font-weight:600;font-size:15px}
+.res .actions{justify-content:center}
+</style>
+<section id="s-result" class="scr"><div class="res" id="resBox"></div></section>
+
+<!-- ============ FENÊTRE ============ -->
+<style>
+.modal{position:fixed;inset:0;background:rgba(4,30,36,.7);display:grid;place-items:center;padding:14px;z-index:40}
+.modal[hidden]{display:none}
+.mbox{background:var(--paper);color:var(--ink);border-radius:22px;max-width:680px;width:100%;max-height:90vh;overflow:auto;padding:clamp(18px,3vw,28px);position:relative}
+.mbox h2{font-size:clamp(26px,4vw,34px);color:var(--sea2);padding-right:90px}.mbox h3{color:var(--sea);font-size:21px;margin:16px 0 6px}
+.mbox .x{position:absolute;top:14px;right:14px;background:#eef5f5;border:0;border-radius:10px;padding:8px 12px;min-height:44px;color:var(--sea2);font-weight:600}
+.mbox ul,.mbox ol{padding-left:22px}.mbox li{margin:4px 0}
+.mira{display:flex;gap:12px;align-items:center;background:#eef6f7;border-radius:16px;padding:10px 14px;margin:12px 0}.mira svg{width:50px;height:54px;flex:none}
+.lvls{display:grid;gap:10px;margin-top:12px}
+.lvl{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:#fff;border:2px solid #cfe3e5;border-radius:16px;padding:12px 16px;min-height:64px;color:var(--ink)}
+.lvl:hover:not([disabled]){border-color:var(--sea3)}.lvl[disabled]{opacity:.5;cursor:not-allowed}
+.lvl b{font-size:18px}.lvl small{display:block;color:var(--mut);font-size:14px}
+.lvl .stars svg{fill:#d9e4e5}.lvl .stars svg.on{fill:#f3b300}
+.exl{display:grid;gap:10px;margin-top:12px}
+.badge{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #e3ecec}.badge i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#e6eeee;font-style:normal;font-weight:700;color:#8aa}.badge.on i{background:var(--gold);color:#4a3500}.badge small{display:block;color:var(--mut);font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 18px;font-size:15px;z-index:60;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+</style>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mbox"><button class="x" id="mClose">Fermer</button><div id="mBody"></div></div></div>
+<div id="toast" role="status"></div>

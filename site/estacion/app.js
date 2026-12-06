@@ -137,6 +137,8 @@ const I = {
   'unit.room': ['{n} cámara superada', '{n} salle réussie'], 'unit.rooms': ['{n} cámaras superadas', '{n} salles réussies'],
   'unit.key': ['{n} llave nueva', '{n} nouvelle clé'], 'unit.keys': ['{n} llaves nuevas', '{n} nouvelles clés'],
   'unit.challenge': ['{n} reto superado', '{n} défi réussi'], 'unit.challenges': ['{n} retos superados', '{n} défis réussis'],
+  'unit.level': ['{n} nivel superado', '{n} niveau réussi'], 'unit.levels': ['{n} niveles superados', '{n} niveaux réussis'],
+  'unit.exercise': ['{n} ejercicio del carnet', '{n} exercice du carnet'], 'unit.exercises': ['{n} ejercicios del carnet', '{n} exercices du carnet'],
   'unit.session': ['una partida', 'une partie'], 'unit.progress': ['nuevos avances', 'de nouveaux progrès'],
   /* zona de padres */
   'p.title': ['Zona de padres', 'Espace parents'], 'p.pending': ['Por revisar', 'À relire'], 'p.history': ['Historial', 'Historique'], 'p.settings': ['Ajustes', 'Réglages'],
@@ -305,6 +307,8 @@ const hash = s => { let h = 0; s = String(s || ''); for (let i = 0; i < s.length
 const REF_KEY = 'curionauta-refugio-0.1', REF_IDS = ['r1', 'r2', 'r3'];
 const LUM_KEY = 'curionauta-lumieres-v1', LUM_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'];
 const R_LUM = [[0, ['Velita', 'Petite chandelle']], [150, ['Vela', 'Bougie']], [400, ['Farolillo', 'Lanterne']], [800, ['Farola', 'Réverbère']], [1300, ['Faro', 'Phare']], [2000, ['Sol de las Luces', 'Soleil des Lumières']]];
+const ATL_KEY = 'atlas-nombres-4e-v1', ATL_IDS = ['prop', 'rel', 'frac', 'puis', 'lit', 'equ', 'pyth', 'stat'];
+const R_ATL = [[0, ['Grumete del Atlas', 'Mousse de l’Atlas']], [150, ['Aprendiz de cartógrafo', 'Apprenti cartographe']], [400, ['Cartógrafo', 'Cartographe']], [800, ['Navegante', 'Navigateur']], [1400, ['Explorador', 'Explorateur']], [2200, ['Maestro del Atlas', 'Maître de l’Atlas']]];
 const REF_NOMBRES = [['Luz de emergencia', 'Éclairage de secours'], ['¿Aguanta la noche?', 'Ça tient toute la nuit ?'], ['El cable cortado', 'Le câble coupé']];
 const GAMES = [
   { id: 'chrono-ohm', name: 'Chrono-Ohm', sub: ['Electricidad · viaje en el tiempo', 'Électricité · voyage dans le temps'], url: '../juegos/chrono-ohm/', color: '#f2a65a', unit: ['misiones', 'missions'],
@@ -393,6 +397,28 @@ const GAMES = [
       if (nuevos.length) return { topic: nuevos[nuevos.length - 1], n: nuevos.length, unit: 'mission', xp, hard: nuevos.some(k => b.m[k] < 2) };
       if (b.ex && b.ex !== a.ex) return { topic: 'exam', n: 0, unit: 'session', xp, hard: b.note < 12 };
       if (xp > 0) return { topic: 'general', n: 0, unit: 'session', xp, hard: false };
+      return null;
+    } },
+  /* L’Atlas des Nombres: ocho islas (temario de 4e) × tres niveles con hasta 3 estrellas, y el carnet de devoirs
+     (los ejercicios de la fiche de clase). El juego está en francés, como las clases de matemáticas. */
+  { id: 'atlas', name: 'L’Atlas des Nombres', sub: ['Matemáticas de 4e, en francés', 'Mathématiques de 4e'], url: '../juegos/atlas/', color: '#ff8a3d', unit: ['niveles', 'niveaux'],
+    read() {
+      const s = read(ATL_KEY); if (!s || !(s.xp || s.intro)) return null; const st = s.stars || {}, keys = ATL_IDS.flatMap(i => [1, 2, 3].map(l => i + l));
+      const done = keys.filter(k => (st[k] || 0) >= 1).length, stars = keys.reduce((a, k) => a + (Number(st[k]) || 0), 0);
+      return { xp: s.xp || 0, done, total: keys.length, stars, medals: Object.keys(s.badges || {}).length, label: pick2(rankOf(R_ATL, s.xp)), at: s.at || 0 };
+    },
+    snap() {
+      const s = read(ATL_KEY); if (!s) return null; const st = {}, nv = {}, x = s.stars || {};
+      ATL_IDS.forEach(i => { st[i] = [1, 2, 3].reduce((a, l) => a + (Number(x[i + l]) || 0), 0); nv[i] = [1, 2, 3].filter(l => (x[i + l] || 0) >= 1).length; });
+      return { xp: s.xp || 0, st, nv, cd: Object.keys(s.carnet || {}).length };
+    },
+    diff(a, b) {
+      let best = null, n = 0, islas = 0, poco = 0;
+      ATL_IDS.forEach(i => { const d = b.st[i] - ((a.st && a.st[i]) || 0); if (d > 0) { islas++; if (d < 2) poco++; n += Math.max(0, b.nv[i] - ((a.nv && a.nv[i]) || 0)); if (!best || d > best.d) best = { k: i, d }; } });
+      const xp = Math.max(0, b.xp - a.xp);
+      if (best) return { topic: best.k, n, unit: 'level', xp, hard: poco > islas / 2 };
+      if (b.cd > (a.cd || 0)) return { topic: 'carnet', n: b.cd - (a.cd || 0), unit: 'exercise', xp, hard: false };
+      if (xp > 0) return { topic: 'general', n: 0, xp, hard: false };
       return null;
     } }
 ];
@@ -1007,7 +1033,7 @@ function renderRut() {
 const SVG_E = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L5 13h6l-1 9 8-12h-6z" fill="currentColor"/></svg>';
 const SVG_C = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="currentColor"/></svg>';
 const SVG_H = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a7 6 0 0 1 7-6h3a6 6 0 0 1 5.7 4H21v4h-1.6a6 6 0 0 1-2.4 2.6V19h-3v-1.5h-3V19H8v-2.3A6 6 0 0 1 4 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 6.5h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16.5" cy="11" r="1" fill="currentColor"/></svg>';
-const JCOL = { 'chrono-ohm': '#f2a65a', pitagoras: '#ffd27a', philoquest: '#7ec8ff', umbral: '#c77dff', refugio: '#6fd99a', lumieres: '#f2b84b', cuaderno: '#5ee0ff', '': '#ffd27a' };
+const JCOL = { 'chrono-ohm': '#f2a65a', pitagoras: '#ffd27a', philoquest: '#7ec8ff', umbral: '#c77dff', refugio: '#6fd99a', lumieres: '#f2b84b', atlas: '#ff8a3d', cuaderno: '#5ee0ff', '': '#ffd27a' };
 const num = n => (n < 0 ? '−' : '') + Math.abs(Math.round(n)).toLocaleString(LOC());
 /* cantidad con su icono; sign: pone el + delante de lo ganado */
 const cur = (n, k, sign) => `<span class="cur ${k}${n < 0 ? ' neg' : ''}">${k === 'e' ? SVG_E : SVG_C}<b>${sign && n > 0 ? '+' : ''}${num(n)}</b><span class="sr"> ${esc(t(k === 'e' ? 'w.energy' : 'w.crystals'))}</span></span>`;
@@ -1292,7 +1318,7 @@ async function checkMove() {
   let data = null; try { data = await readMove(location.hash); } catch (e) { data = null; }
   history.replaceState(null, '', location.pathname + location.search);
   if (!data || typeof data !== 'object' || !data.keys) { modal(`<h3>${esc(t('mv.title'))}</h3><p>${esc(t('mv.bad'))}</p><div class="row"><button class="btn pri" id="mvX">${esc(t('btn.ok'))}</button></div>`, c => { $('#mvX').onclick = c; }); return; }
-  const names = { 'chrono-ohm-v1': 'Chrono-Ohm', 'expedicion-pitagoras-v1': 'La Expedición Pitágoras', 'philoquest.v3.store': 'PhiloQuest', 'umbral.save.v3': 'UMBRAL', 'curionauta-refugio-0.1': 'El Refugio', 'curionauta-lumieres-v1': 'Le Colporteur des Lumières', 'rutineitor.v3.estado': 'Rutinator', [KEY]: t('mv.station') };
+  const names = { 'chrono-ohm-v1': 'Chrono-Ohm', 'expedicion-pitagoras-v1': 'La Expedición Pitágoras', 'philoquest.v3.store': 'PhiloQuest', 'umbral.save.v3': 'UMBRAL', 'curionauta-refugio-0.1': 'El Refugio', 'atlas-nombres-4e-v1': 'L’Atlas des Nombres', 'curionauta-lumieres-v1': 'Le Colporteur des Lumières', 'rutineitor.v3.estado': 'Rutinator', [KEY]: t('mv.station') };
   const rows = Object.keys(data.keys).filter(k => typeof data.keys[k] === 'string' && !/auth|sb-|fake-sess/i.test(k)).map(k => {
     const mine = localStorage.getItem(k); const keepMine = mine && k !== KEY && progressOf(k, mine) >= progressOf(k, data.keys[k]);
     return { k, name: names[k] || k, keepMine };

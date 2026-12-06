@@ -21,6 +21,7 @@ const V = {
   llave: 40, llave3: 10,                   // PhiloQuest
   reto: 40,                                // El Refugio
   leccion: 25, leccion3: 10, examen: 20,   // Le Colporteur des Lumières: misión, tres estrellas y examen blanco ≥ 16/20 (+1 💎)
+  nivel: 20, nivel3: 10, ejercicio: 15,    // L’Atlas des Nombres: nivel superado, extra por tres estrellas, ejercicio del carnet
   mazmorra: 30,                            // UMBRAL
   dia: 10, oferta: 20,                     // práctica del día y oferta del día
   reflMaxDia: 3                            // reflexiones que puntúan cada día
@@ -30,21 +31,25 @@ const MEDALLAS_OHM = { lab1: 1, burn: 1, short: 1, stars1: 2, notes10: 1, colors
 const PIT_IDS = ['c1', 'c2', 'c3', 'c7', 'c4', 'c8', 'c9', 'c10', 'c5', 'c6'];
 const PIT_C = { c5: 2, c6: 5 };            // 💎: la Cámara Sellada y el Guardián (fin del juego)
 const REF_IDS = ['r1', 'r2', 'r3'];
+const ATL_IDS = ['prop', 'rel', 'frac', 'puis', 'lit', 'equ', 'pyth', 'stat'];   // las ocho islas de L’Atlas des Nombres
+const ATL_EX = ['ex7', 'ex21', 'ex35', 'ex75', 'exg', 'exc'];                   // los ejercicios de su carnet de devoirs
 const LUM_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'];
 const JUEGOS = {
   'chrono-ohm': T2('Chrono-Ohm', 'Chrono-Ohm'), pitagoras: T2('La Expedición Pitágoras', 'L’Expédition Pythagore'),
-  philoquest: T2('PhiloQuest', 'PhiloQuest'), umbral: T2('UMBRAL', 'UMBRAL'), refugio: T2('El Refugio', 'Le Refuge'), lumieres: T2('Le Colporteur des Lumières', 'Le Colporteur des Lumières'), cuaderno: T2('Cuaderno de vuelo', 'Carnet de bord')
+  philoquest: T2('PhiloQuest', 'PhiloQuest'), umbral: T2('UMBRAL', 'UMBRAL'), refugio: T2('El Refugio', 'Le Refuge'), lumieres: T2('Le Colporteur des Lumières', 'Le Colporteur des Lumières'), atlas: T2('L’Atlas des Nombres', 'L’Atlas des Nombres'), cuaderno: T2('Cuaderno de vuelo', 'Carnet de bord')
 };
 const NOM_OHM = { c1: T2('París 1820', 'Paris 1820'), c2: T2('Colonia 1827', 'Cologne 1827'), c3: T2('Mánchester 1843', 'Manchester 1843'), c4: T2('Nueva York 1884', 'New York 1884'), c5: T2('El Vórtice', 'Le Vortex'), c6: T2('Königsberg 1845', 'Königsberg 1845'), c7: T2('Londres 1843', 'Londres 1843'), c8: T2('Múnich 1882', 'Munich 1882'), c9: T2('Niágara 1896', 'Niagara 1896') };
 const NOM_PIT = { c1: T2('La Cámara de los Cuadrados', 'La Salle des Carrés'), c2: T2('Los Puentes de Cuerda', 'Les Ponts de Corde'), c3: T2('El Pozo del Cateto', 'Le Puits des Échelles'), c7: T2('La Fuente de las Raíces', 'La Fontaine des Racines'), c4: T2('Los Pergaminos del Escriba', 'Les Parchemins du Scribe'), c8: T2('El Tribunal de los Triángulos', 'Le Tribunal des Triangles'), c9: T2('El Observatorio del Coseno', 'L’Observatoire du Cosinus'), c10: T2('La Cripta de las Distancias', 'La Crypte des Distances'), c5: T2('La Cámara Sellada', 'La Salle scellée'), c6: T2('El Guardián del Teorema', 'Le Gardien du Théorème') };
 const NOM_PHI = { tales: T2('Tales de Mileto', 'Thalès de Milet'), socrates: T2('Sócrates', 'Socrate'), platon: T2('Platón', 'Platon'), aristoteles: T2('Aristóteles', 'Aristote'), diogenes: T2('Diógenes', 'Diogène'), confucio: T2('Confucio', 'Confucius'), epicteto: T2('Epicteto', 'Épictète'), hipatia: T2('Hipatia', 'Hypatie'), descartes: T2('Descartes', 'Descartes'), kant: T2('Kant', 'Kant') };
 const NOM_LUM = { m1: T2('¿Qué son las Luces?', 'Qu’est-ce que les Lumières ?'), m2: T2('La vida de Voltaire', 'La vie de Voltaire'), m3: T2('Los filósofos y sus ideas', 'Les philosophes et leurs idées'), m4: T2('La Enciclopedia y la censura', 'L’Encyclopédie et la censure'), m5: T2('Cómo circulan las ideas', 'Comment les idées circulent'), m6: T2('Las Luces frente a la monarquía absoluta', 'Les Lumières contre la monarchie absolue') };
+const NOM_ATL = { prop: T2('Isla de Proportia (proporcionalidad)', 'Île de Proportia (proportionnalité)'), rel: T2('Archipiélago de los Relativos (números negativos)', 'Archipel des Relatifs'), frac: T2('Valle de las Fracciones', 'Vallée des Fractions'), puis: T2('Pico de las Potencias', 'Pic des Puissances'), lit: T2('Bosque Literal (cálculo con letras)', 'Forêt Littérale'), equ: T2('Templo de las Ecuaciones', 'Temple des Équations'), pyth: T2('Desierto de Pitágoras', 'Désert de Pythagore'), stat: T2('Puerto de las Estadísticas', 'Port des Statistiques') };
+const NOM_EX = { ex7: T2('Ejercicio 7', 'Exercice 7'), ex21: T2('Ejercicio 21', 'Exercice 21'), ex35: T2('Ejercicio 35', 'Exercice 35'), ex75: T2('Ejercicio 75', 'Exercice 75'), exg: T2('El gráfico', 'Le graphique'), exc: T2('La carta', 'La carte') };
 const NOM_REF = { r1: T2('Luz de emergencia', 'Éclairage de secours'), r2: T2('¿Aguanta la noche?', 'Ça tient toute la nuit ?'), r3: T2('El cable cortado', 'Le câble coupé') };
 
 /* ---------------- lo que hay hecho en cada juego (se lee del aparato) ---------------- */
 function hechos(read) {
   const obj = x => (x && typeof x === 'object' ? x : {});
-  const F = { ohm: null, pit: null, phi: null, ref: null, um: null, lum: null };
+  const F = { ohm: null, pit: null, phi: null, ref: null, um: null, lum: null, atl: null };
   const o = read('chrono-ohm-v1');
   if (o && typeof o === 'object') {
     F.ohm = { ch: {}, ach: Object.keys(obj(o.ach)) };
@@ -65,6 +70,8 @@ function hechos(read) {
     LUM_IDS.forEach(id => { const x = obj(obj(l.m)[id]); if (x.done) F.lum.m[id] = Math.max(1, Math.min(3, Number(x.stars) || 1)); });
     (Array.isArray(l.exam) ? l.exam : []).forEach(e => { const n = Number(e && e.note) || 0; if (n > F.lum.exam && n <= 20) F.lum.exam = n; });
   }
+  const a = read('atlas-nombres-4e-v1');
+  if (a && typeof a === 'object') F.atl = { stars: obj(a.stars), carnet: obj(a.carnet) };
   const u = read('umbral.save.v3');
   if (u && typeof u === 'object' && typeof u.chIdx === 'number' && u.chIdx < 1000) F.um = { hechos: Math.max(0, Math.min(3, u.chIdx)) };
   return F;
@@ -114,6 +121,19 @@ function logros(F) {
     });
     if (LUM_IDS.every(id => F.lum.m[id])) add('lum:todo', 0, 2, 'lumieres', T2('Los seis faroles de París encendidos', 'Les six lanternes de Paris rallumées'));
     if (F.lum.exam >= 16) add('lum:examen', V.examen, 1, 'lumieres', T2('Examen de prueba: 16/20 o más', 'Examen blanc : 16/20 ou plus'));
+  }
+  if (F.atl) {
+    ATL_IDS.forEach(i => {
+      const n = NOM_ATL[i]; let todo = true;
+      [1, 2, 3].forEach(l => {
+        const s = Number(F.atl.stars[i + l]) || 0; if (s < 1) { todo = false; return; }
+        add(`atl:niv:${i}${l}`, V.nivel, 0, 'atlas', T2(`Nivel ${l} superado · ${n.es}`, `Niveau ${l} réussi · ${n.fr}`));
+        if (s >= 3) add(`atl:s3:${i}${l}`, V.nivel3, 0, 'atlas', T2(`Tres estrellas · ${n.es}, nivel ${l}`, `Trois étoiles · ${n.fr}, niveau ${l}`));
+      });
+      if (todo) add(`atl:isla:${i}`, 0, 1, 'atlas', T2(`Isla redibujada · ${n.es}`, `Île redessinée · ${n.fr}`));
+    });
+    ATL_EX.forEach(x => { if (F.atl.carnet[x]) add(`atl:ex:${x}`, V.ejercicio, 0, 'atlas', T2(`Carnet de deberes · ${NOM_EX[x].es}`, `Carnet de devoirs · ${NOM_EX[x].fr}`)); });
+    if (ATL_EX.every(x => F.atl.carnet[x])) add('atl:carnet', 0, 1, 'atlas', T2('Carnet de deberes completo', 'Carnet de devoirs terminé'));
   }
   if (F.um) {
     for (let i = 0; i < F.um.hechos; i++) add(`um:cap:${i + 1}`, V.mazmorra, i === 1 ? 1 : 0, 'umbral', T2(`Mazmorra superada · capítulo ${i + 1}`, `Donjon réussi · chapitre ${i + 1}`));
@@ -182,12 +202,14 @@ const TITULOS = [
   { id: 'ref-ingenio', g: 'refugio', n: T2(['Ingeniero del Refugio', 'Ingeniera del Refugio', 'Ingenio del Refugio'], ['Ingénieur du Refuge', 'Ingénieure du Refuge', 'Génie du Refuge']), como: T2('Resuelve los tres retos de El Refugio', 'Réussis les trois défis du Refuge'), ok: h => h.has('ref:todo') },
   { id: 'lum-voz', g: 'lumieres', n: T2(['Buhonero de las Luces', 'Buhonera de las Luces', 'Voz de las Luces'], ['Colporteur des Lumières', 'Colporteuse des Lumières', 'Voix des Lumières']), como: T2('Enciende los seis faroles de Le Colporteur des Lumières', 'Rallume les six lanternes du Colporteur des Lumières'), ok: h => h.has('lum:todo') },
   { id: 'lum-ilustrada', g: 'lumieres', n: T2('Mente Ilustrada', 'Esprit éclairé'), como: T2('Saca 16/20 o más en el examen de prueba de las Luces', 'Obtiens 16/20 ou plus à l’examen blanc des Lumières'), ok: h => h.has('lum:examen') },
+  { id: 'atl-proporcion', g: 'atlas', n: T2(['Experto de Proportia', 'Experta de Proportia', 'As de Proportia'], ['Expert de Proportia', 'Experte de Proportia', 'As de Proportia']), como: T2('Supera los tres niveles de la Isla de Proportia', 'Réussis les trois niveaux de l’Île de Proportia'), ok: h => h.has('atl:isla:prop') },
+  { id: 'atl-cartografo', g: 'atlas', n: T2(['Cartógrafo del Atlas', 'Cartógrafa del Atlas', 'Pluma del Atlas'], 'Cartographe de l’Atlas'), como: T2('Redibuja las ocho islas de L’Atlas des Nombres', 'Redessine les huit îles de L’Atlas des Nombres'), ok: h => h.n('atl:isla:') >= 8 },
   { id: 'um-explora', g: 'umbral', n: T2(['Explorador de Mazmorras', 'Exploradora de Mazmorras', 'Sombra de las Mazmorras'], ['Explorateur de Donjons', 'Exploratrice de Donjons', 'Ombre des Donjons']), como: T2('Supera la primera mazmorra de UMBRAL', 'Réussis le premier donjon d’UMBRAL'), ok: h => h.has('um:cap:1') },
   { id: 'cua-pluma', g: 'cuaderno', n: T2(['Pensador de Bitácora', 'Pensadora de Bitácora', 'Pluma de Bitácora'], ['Penseur du Carnet', 'Penseuse du Carnet', 'Plume du Carnet']), como: T2('Cinco reflexiones validadas en tu cuaderno', 'Cinq réflexions validées dans ton carnet'), ok: h => h.n('refl:') >= 5 },
   { id: 'cua-idea', g: 'cuaderno', n: T2('Idea Brillante', 'Idée Brillante'), como: T2('Una reflexión de 50 puntos', 'Une réflexion à 50 points'), ok: h => h.led.some(x => /^refl:/.test(x.k) && x.c > 0) },
   { id: 'hucha-oro', g: '', n: T2('Paciencia de Oro', 'Patience d’Or'), como: T2('Espera hasta el final una hucha de 14 días', 'Attends jusqu’au bout une tirelire de 14 jours'), ok: h => h.led.some(x => /^hucha:.*:(out|legado)$/.test(x.k) && x.x && x.x.d === 14 && x.x.premio > 0) },
   { id: 'mercado', g: '', n: T2('Comerciante Estelar', ['Commerçant stellaire', 'Commerçante stellaire', 'As du Marché']), como: T2('Haz cinco cambios en el mercado', 'Fais cinq échanges au marché'), ok: h => h.n('cambio:') >= 5 },
-  { id: 'tres-mundos', g: '', n: T2('Curionauta de Tres Mundos', 'Curionaute des Trois Mondes'), como: T2('Consigue logros en tres juegos distintos', 'Obtiens des succès dans trois jeux différents'), ok: h => ['ohm:', 'pit:', 'phi:', 'ref:', 'um:', 'lum:'].filter(p => h.n(p) > 0).length >= 3 }
+  { id: 'tres-mundos', g: '', n: T2('Curionauta de Tres Mundos', 'Curionaute des Trois Mondes'), como: T2('Consigue logros en tres juegos distintos', 'Obtiens des succès dans trois jeux différents'), ok: h => ['ohm:', 'pit:', 'phi:', 'ref:', 'um:', 'lum:', 'atl:'].filter(p => h.n(p) > 0).length >= 3 }
 ];
 const GEN = { m: 0, f: 1, n: 2 };
 function nombreTitulo(t, lang, gen) { const x = t.n[lang] || t.n.es; return Array.isArray(x) ? x[GEN[gen] === undefined ? 2 : GEN[gen]] : x; }
@@ -221,6 +243,14 @@ const SABERES = [
   { a: 'mat', k: 'pit:cam:c9', g: 'pitagoras', d: NOM_PIT.c9, s: T2('Sé usar el coseno para hallar un lado o un ángulo de un triángulo rectángulo.', 'Je sais utiliser le cosinus pour trouver un côté ou un angle d’un triangle rectangle.'), fr: C4M, es: 'Matemáticas · 3.º-4.º ESO' },
   { a: 'mat', k: 'pit:cam:c10', g: 'pitagoras', d: NOM_PIT.c10, s: T2('Sé calcular distancias en unos ejes y la diagonal de un ortoedro.', 'Je sais calculer des distances dans un repère et la diagonale d’un pavé droit.'), fr: 'Cycle 4 · Mathématiques (4e-3e)', es: 'Matemáticas · 3.º ESO' },
   { a: 'mat', k: 'pit:cam:c6', g: 'pitagoras', d: NOM_PIT.c6, s: T2('Sé resolver problemas de varios pasos con el teorema de Pitágoras.', 'Je sais résoudre des problèmes à plusieurs étapes avec le théorème de Pythagore.'), fr: 'Cycle 4 · Mathématiques (4e-3e)', es: 'Matemáticas · 2.º-3.º ESO' },
+  { a: 'mat', k: 'atl:isla:prop', g: 'atlas', d: NOM_ATL.prop, s: T2('Sé reconocer si dos magnitudes son proporcionales y usar la proporcionalidad: regla de tres, escalas, porcentajes y velocidades.', 'Je sais reconnaître deux grandeurs proportionnelles et utiliser la proportionnalité : quatrième proportionnelle, échelles, pourcentages et vitesses.'), fr: C4M, es: 'Matemáticas · 1.º-2.º ESO' },
+  { a: 'mat', k: 'atl:isla:rel', g: 'atlas', d: NOM_ATL.rel, s: T2('Sé sumar, restar, multiplicar y dividir números negativos respetando la prioridad de las operaciones.', 'Je sais additionner, soustraire, multiplier et diviser des nombres relatifs en respectant les priorités de calcul.'), fr: C4M, es: 'Matemáticas · 1.º ESO' },
+  { a: 'mat', k: 'atl:isla:frac', g: 'atlas', d: NOM_ATL.frac, s: T2('Sé simplificar fracciones y sumar, restar, multiplicar y dividir con ellas.', 'Je sais simplifier des fractions et calculer avec elles : somme, différence, produit et quotient.'), fr: C4M, es: 'Matemáticas · 1.º-2.º ESO' },
+  { a: 'mat', k: 'atl:isla:puis', g: 'atlas', d: NOM_ATL.puis, s: T2('Sé calcular con potencias, sobre todo de 10, y escribir un número en notación científica.', 'Je sais calculer avec des puissances, surtout de 10, et écrire un nombre en notation scientifique.'), fr: C4M, es: 'Matemáticas · 2.º-3.º ESO' },
+  { a: 'mat', k: 'atl:isla:lit', g: 'atlas', d: NOM_ATL.lit, s: T2('Sé sustituir una letra por un número y reducir y desarrollar expresiones, también con la doble distributiva.', 'Je sais remplacer une lettre par un nombre, réduire et développer une expression, double distributivité comprise.'), fr: C4M, es: 'Matemáticas · 2.º ESO' },
+  { a: 'mat', k: 'atl:isla:equ', g: 'atlas', d: NOM_ATL.equ, s: T2('Sé resolver ecuaciones de primer grado y plantear un problema con una ecuación.', 'Je sais résoudre une équation du premier degré et mettre un problème en équation.'), fr: C4M, es: 'Matemáticas · 2.º ESO' },
+  { a: 'mat', k: 'atl:isla:pyth', g: 'atlas', d: NOM_ATL.pyth, s: T2('Sé usar el teorema de Pitágoras y su recíproco en figuras y en problemas de la vida real.', 'Je sais utiliser le théorème de Pythagore et sa réciproque, sur des figures et dans des problèmes concrets.'), fr: C4M, es: 'Matemáticas · 2.º ESO' },
+  { a: 'mat', k: 'atl:isla:stat', g: 'atlas', d: NOM_ATL.stat, s: T2('Sé calcular la media, la mediana y el rango de una serie, y una probabilidad sencilla.', 'Je sais calculer la moyenne, la médiane et l’étendue d’une série, et une probabilité simple.'), fr: C4M, es: 'Matemáticas · 2.º ESO' },
   { a: 'taller', k: 'ref:r1', g: 'refugio', d: NOM_REF.r1, s: T2('Sé calcular la resistencia que protege un LED y elegir la comercial adecuada.', 'Je sais calculer la résistance qui protège une LED et choisir la valeur du commerce qui convient.'), fr: C4PC + ' et Technologie', es: 'Tecnología y Digitalización · 3.º ESO' },
   { a: 'taller', k: 'ref:r2', g: 'refugio', d: NOM_REF.r2, s: T2('Sé calcular si una batería aguanta toda la noche (energía en vatios hora).', 'Je sais calculer si une batterie tient toute la nuit (énergie en wattheures).'), fr: C4PC + ' (3e)', es: 'Física y Química · 3.º ESO' },
   { a: 'taller', k: 'ref:r3', g: 'refugio', d: NOM_REF.r3, s: T2('Sé encontrar con un multímetro dónde se ha cortado un circuito.', 'Je sais trouver avec un multimètre où un circuit est coupé.'), fr: C4PC + ' et Technologie', es: 'Tecnología y Digitalización · 2.º-3.º ESO' },
@@ -246,7 +276,7 @@ function ofertaDelDia(ultima, orden, dia) {
   return empate[hash('oferta|' + dia) % empate.length];
 }
 
-const API = { V, JUEGOS, hechos, logros, logrosReflexion, saldo, escala, precio, venta, PLAZOS, HUCHA, interes, depositos, cupoHucha, TITULOS, nombreTitulo, titulosGanados, indice, AREAS, SABERES, ofertaDelDia, hash, PIT_IDS, REF_IDS, LUM_IDS };
+const API = { V, JUEGOS, hechos, logros, logrosReflexion, saldo, escala, precio, venta, PLAZOS, HUCHA, interes, depositos, cupoHucha, TITULOS, nombreTitulo, titulosGanados, indice, AREAS, SABERES, ofertaDelDia, hash, PIT_IDS, REF_IDS, LUM_IDS, ATL_IDS, ATL_EX };
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 root.CURIO_ECO = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -151,7 +151,7 @@ const desborde = p => p.evaluate(() => document.documentElement.scrollWidth - do
     await ctx.close();
   }
   /* ---------- 2d. pestaña «Volver a la Estación» en cada juego ---------- */
-  for (const u of ['/juegos/chrono-ohm/', '/juegos/pitagoras/', '/juegos/philoquest/', '/juegos/umbral/', '/rutinator/', '/refugio/', '/juegos/lumieres/']) {
+  for (const u of ['/juegos/chrono-ohm/', '/juegos/pitagoras/', '/juegos/philoquest/', '/juegos/umbral/', '/rutinator/', '/refugio/', '/juegos/lumieres/', '/juegos/atlas/']) {
     const { ctx, p } = await nuevaPagina(b, VPS[0], { tag: 'volver' + u });
     await p.goto(BASE + u); await p.waitForTimeout(1500);
     const ok = await p.evaluate(() => { const h = document.querySelector('[data-curionauta="volver"]'); const a = h && h.shadowRoot && h.shadowRoot.querySelector('a'); if (!a) return null; const r = a.getBoundingClientRect(); return { href: a.getAttribute('href'), visible: r.right > 20 && r.right < 60 }; });
@@ -212,6 +212,31 @@ const desborde = p => p.evaluate(() => document.documentElement.scrollWidth - do
     const led2 = await p.evaluate(() => __EST.S.led.filter(x => x.k === 'lum:examen').length);
     check(led2 === 1, 'lumières: 17/20 → premio del examen apuntado');
     check(await desborde(p) <= 1, 'lumières: la Estación no desborda con la tarjeta nueva');
+    await ctx.close();
+  }
+  /* ---------- 2e-ter. L’Atlas des Nombres en la Estación: tarjeta, niveles, carnet y mentor (ES y FR) ---------- */
+  {
+    const { ctx, p } = await nuevaPagina(b, VPS[0], { tag: 'atlas' });
+    await p.goto(BASE + '/estacion/'); await p.waitForTimeout(500);
+    const card = () => p.evaluate(() => { const a = [...document.querySelectorAll('#games .game')].find(x => /Atlas des Nombres/.test(x.textContent)); return a ? { txt: a.textContent.replace(/\s+/g, ' ').trim(), href: a.querySelector('a').getAttribute('href') } : null; });
+    const pon = async o => { await p.evaluate(o => { localStorage.setItem('atlas-nombres-4e-v1', JSON.stringify(o)); document.dispatchEvent(new Event('visibilitychange')); }, o); await p.waitForTimeout(400); };
+    let c = await card(); check(c && /Aún sin empezar/.test(c.txt) && c.href === '../juegos/atlas/', `atlas: tarjeta en la Estación sin empezar (${c && c.txt.slice(0, 70)})`);
+    check((await p.request.get(BASE + '/juegos/atlas/')).ok(), 'atlas: /juegos/atlas/ responde');
+    await p.click('#mChoose'); await p.click('[data-m="brujula"]');
+    const A0 = { name: 'Nil', intro: true, xp: 160, stars: { prop1: 3 }, badges: { premier: 1 }, carnet: {}, at: Date.now() };
+    await pon(A0); c = await card();
+    check(c && /1\/24 niveles/.test(c.txt) && /160 XP/.test(c.txt) && /Aprendiz de cartógrafo/.test(c.txt), `atlas: un nivel superado → 1/24 y 160 XP (${c && c.txt.slice(0, 100)})`);
+    await pon(Object.assign({}, A0, { xp: 320, stars: { prop1: 3, prop2: 2 } }));
+    const mt = (await p.textContent('#mentorBox')).replace(/\s+/g, ' ');
+    check(/Atlas des Nombres/.test(mt) && /Eratóstenes/.test(mt), `atlas: el mentor comenta la Isla de Proportia («${mt.slice(0, 110)}…»)`);
+    await p.screenshot({ path: path.join(SH, 'est-atlas.png'), fullPage: true });
+    await p.evaluate(() => __EST.setLang('fr')); await pon(Object.assign({}, A0, { xp: 360, stars: { prop1: 3, prop2: 2 }, carnet: { ex7: 2, ex21: 1 } }));
+    c = await card(); check(c && /2\/24 niveaux/.test(c.txt) && /Mathématiques de 4e/.test(c.txt), `atlas: en francés (${c && c.txt.slice(0, 100)})`);
+    const mf = (await p.textContent('#mentorBox')).replace(/\s+/g, ' ');
+    check(/Cassini/.test(mf) && /carnet/.test(mf), `atlas: el mentor comenta el carnet de devoirs en francés («${mf.slice(0, 110)}…»)`);
+    const s = await p.evaluate(() => __EST.S.led.filter(x => /^atl:/.test(x.k)).map(x => x.k).sort().join());
+    check(s === 'atl:ex:ex21,atl:ex:ex7,atl:niv:prop1,atl:niv:prop2,atl:s3:prop1', `atlas: el monedero apunta niveles, estrellas y ejercicios una sola vez (${s})`);
+    check(await desborde(p) <= 1, 'atlas: la Estación no desborda con la tarjeta nueva');
     await ctx.close();
   }
   /* ---------- 2f. Estación v3: monedero, mercado, hucha, Pasaporte, avatar y fondos ---------- */
@@ -285,8 +310,8 @@ const desborde = p => p.evaluate(() => document.documentElement.scrollWidth - do
     check((await p.$$('#v-monedero .c-mov .nlist li')).length >= 8, `${T}: lista de movimientos`);
     // pasaporte
     await ir('pasaporte'); const pas = (await p.textContent('#pasBox')).replace(/\s+/g, ' ');
-    check(/Sé qué es la corriente eléctrica/.test(pas) && /Demostrado en Chrono-Ohm · París 1820/.test(pas) && /1 de 33/.test(pas) && /Cycle 4 · Physique-chimie/.test(pas) && /2\.º ESO/.test(pas), `${T}: Pasaporte con el saber demostrado, dónde y su equivalencia escolar`);
-    check((await p.$$('#pasBox .tit.got')).length === 2 && (await p.$$('#pasBox .tit.lock')).length === 18, `${T}: títulos ganados y por ganar`);
+    check(/Sé qué es la corriente eléctrica/.test(pas) && /Demostrado en Chrono-Ohm · París 1820/.test(pas) && /1 de 41/.test(pas) && /Cycle 4 · Physique-chimie/.test(pas) && /2\.º ESO/.test(pas), `${T}: Pasaporte con el saber demostrado, dónde y su equivalencia escolar`);
+    check((await p.$$('#pasBox .tit.got')).length === 2 && (await p.$$('#pasBox .tit.lock')).length === 20, `${T}: títulos ganados y por ganar`);
     check(!(await p.isVisible('#pasBox details.pend .sab')), `${T}: lo que falta por demostrar va plegado`);
     await p.click('#pasBox details.pend summary'); await p.waitForTimeout(100); check(await p.isVisible('#pasBox details.pend .sab'), `${T}: y se despliega al tocarlo`);
     await p.click('#pasBox [data-tit="ohm-chispa"]'); await p.waitForTimeout(150);

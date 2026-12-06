@@ -408,6 +408,108 @@ window.CURIO_MENTORES = (function () {
       ]
     },
 
+    /* ============ L’Atlas des Nombres (matemáticas de 4e, el juego está en francés) ============ */
+    'atlas:prop': {
+      nombre: q('La Isla de Proportia (proporcionalidad)', 'L’Île de Proportia (proportionnalité)'),
+      dato: q('Hacia el año 240 a. C., Eratóstenes calculó el tamaño de la Tierra con una proporción: la sombra de un palo en Alejandría le dijo que la distancia hasta Siena era 1/50 de la vuelta al mundo.',
+        'Vers 240 av. J.-C., Ératosthène a calculé la taille de la Terre avec une proportion : l’ombre d’un bâton à Alexandrie lui a appris que la distance jusqu’à Syène valait 1/50 du tour de la Terre.'),
+      preguntas: [
+        q('«Cuanto más, más» no basta para que algo sea proporcional. Busca un ejemplo de tu vida en el que pase eso y explica por qué no es proporcional.', '« Plus il y en a, plus ça augmente » ne suffit pas pour parler de proportionnalité. Trouve un exemple de ta vie où c’est le cas et explique pourquoi ce n’est pas proportionnel.'),
+        q('Con una receta para 8 personas, ¿cómo calcularías las cantidades para 3? Explica tu método como si se lo contaras a un amigo.', 'Avec une recette pour 8 personnes, comment calculerais-tu les quantités pour 3 ? Explique ta méthode comme à un ami.'),
+        q('En un mapa a 1/100 000, ¿qué representa 1 cm? ¿Cómo lo has pensado?', 'Sur une carte au 1/100 000, que représente 1 cm ? Comment as-tu raisonné ?')
+      ]
+    },
+    'atlas:rel': {
+      nombre: q('Los números negativos', 'Les nombres relatifs'),
+      dato: q('En el año 628, el matemático indio Brahmagupta escribió las reglas de los números negativos hablando de «fortunas» y «deudas»: una deuda quitada a una deuda es una fortuna.',
+        'En 628, le mathématicien indien Brahmagupta a écrit les règles des nombres négatifs en parlant de « fortunes » et de « dettes » : une dette retirée d’une dette est une fortune.'),
+      preguntas: [
+        q('¿Por qué restar un número negativo es lo mismo que sumar? Explícalo con un ejemplo de temperaturas o de dinero.', 'Pourquoi soustraire un nombre négatif revient-il à ajouter ? Explique-le avec un exemple de températures ou d’argent.'),
+        q('¿Dónde te encuentras números negativos fuera de clase?', 'Où rencontres-tu des nombres négatifs en dehors de la classe ?'),
+        q('Si multiplicas cuatro números negativos, ¿de qué signo sale el resultado? ¿Cómo lo sabes sin calcular?', 'Si tu multiplies quatre nombres négatifs, quel est le signe du résultat ? Comment le sais-tu sans calculer ?')
+      ]
+    },
+    'atlas:frac': {
+      nombre: q('El Valle de las Fracciones', 'La Vallée des Fractions'),
+      dato: q('Hace más de 3.600 años, el papiro de Rhind ya enseñaba a repartir panes entre varias personas. Los egipcios escribían casi todas las fracciones como sumas de fracciones con un 1 arriba.',
+        'Il y a plus de 3 600 ans, le papyrus Rhind apprenait déjà à partager des pains entre plusieurs personnes. Les Égyptiens écrivaient presque toutes les fractions comme des sommes de fractions avec un 1 en haut.'),
+      preguntas: [
+        q('¿Por qué hace falta el mismo denominador para sumar fracciones, y no para multiplicarlas?', 'Pourquoi faut-il le même dénominateur pour additionner des fractions, mais pas pour les multiplier ?'),
+        q('¿Qué es más: 3/4 de una pizza o 2/3? ¿Cómo lo has decidido?', 'Qu’est-ce qui est le plus grand : 3/4 d’une pizza ou 2/3 ? Comment as-tu décidé ?'),
+        q('Dividir entre 1/2 hace el número más grande. ¿Cómo se lo explicarías a alguien que no se lo cree?', 'Diviser par 1/2 rend le nombre plus grand. Comment l’expliquerais-tu à quelqu’un qui n’y croit pas ?')
+      ]
+    },
+    'atlas:puis': {
+      nombre: q('El Pico de las Potencias', 'Le Pic des Puissances'),
+      dato: q('Arquímedes quiso contar cuántos granos de arena cabrían en todo el universo conocido. Le salió un número que hoy escribiríamos 10 elevado a 63.',
+        'Archimède a voulu compter combien de grains de sable tiendraient dans tout l’univers connu. Il a obtenu un nombre qu’on écrirait aujourd’hui 10 puissance 63.'),
+      preguntas: [
+        q('¿Para qué sirve la notación científica? Piensa en un número muy grande o muy pequeño de la vida real.', 'À quoi sert la notation scientifique ? Pense à un nombre très grand ou très petit de la vraie vie.'),
+        q('¿Por qué 10³ × 10⁴ da 10⁷ y no 10¹²?', 'Pourquoi 10³ × 10⁴ donne-t-il 10⁷ et pas 10¹² ?'),
+        q('¿Qué diferencia hay entre (−2)² y −2²? ¿Cuál te ha despistado alguna vez?', 'Quelle différence y a-t-il entre (−2)² et −2² ? Lequel t’a déjà piégé ?')
+      ]
+    },
+    'atlas:lit': {
+      nombre: q('El Bosque Literal (cálculo con letras)', 'La Forêt Littérale (calcul littéral)'),
+      dato: q('El francés François Viète, en 1591, fue de los primeros en usar letras para los números desconocidos y para los conocidos. Así nació el cálculo con letras que usas hoy.',
+        'Le Français François Viète, en 1591, a été l’un des premiers à utiliser des lettres pour les nombres inconnus et pour les nombres connus. C’est ainsi qu’est né le calcul littéral que tu utilises aujourd’hui.'),
+      preguntas: [
+        q('¿Por qué 3x + 5x da 8x, pero 3x + 5 no se puede juntar?', 'Pourquoi 3x + 5x donne-t-il 8x, alors que 3x + 5 ne se regroupe pas ?'),
+        q('Al desarrollar (x + 2)(x + 3), ¿cómo te aseguras de no olvidar ningún producto?', 'Quand tu développes (x + 2)(x + 3), comment t’assures-tu de n’oublier aucun produit ?'),
+        q('¿Para qué sirve usar una letra en vez de un número? Pon un ejemplo de tu día a día.', 'À quoi sert une lettre à la place d’un nombre ? Donne un exemple de ta vie de tous les jours.')
+      ]
+    },
+    'atlas:equ': {
+      nombre: q('El Templo de las Ecuaciones', 'Le Temple des Équations'),
+      dato: q('Hacia el año 820, en Bagdad, al-Juarismi escribió un libro sobre cómo resolver ecuaciones. Una palabra de su título, «al-jabr», dio «álgebra», y su nombre dio «algoritmo».',
+        'Vers 820, à Bagdad, al-Khwârizmî a écrit un livre pour résoudre des équations. Un mot de son titre, « al-jabr », a donné « algèbre », et son nom a donné « algorithme ».'),
+      preguntas: [
+        q('¿Por qué decimos que una ecuación es como una balanza? ¿Qué pasa si haces algo solo en un lado?', 'Pourquoi dit-on qu’une équation ressemble à une balance ? Que se passe-t-il si tu fais quelque chose d’un seul côté ?'),
+        q('Después de resolver una ecuación, ¿cómo puedes comprobar tú solo que la solución es buena?', 'Après avoir résolu une équation, comment peux-tu vérifier toi-même que la solution est bonne ?'),
+        q('Inventa un problema de tu vida que se resuelva con una ecuación. ¿Cuál es la incógnita?', 'Invente un problème de ta vie qui se résout avec une équation. Quelle est l’inconnue ?')
+      ]
+    },
+    'atlas:pyth': {
+      nombre: q('El Desierto de Pitágoras', 'Le Désert de Pythagore'),
+      dato: q('Una tablilla de Babilonia, llamada Plimpton 322, recoge ternas como 3-4-5 unos 1.800 años antes de Cristo: más de mil años antes de que naciera Pitágoras.',
+        'Une tablette de Babylone, appelée Plimpton 322, contient des triplets comme 3-4-5 vers 1800 av. J.-C. : plus de mille ans avant la naissance de Pythagore.'),
+      preguntas: [
+        q('¿Cómo reconoces la hipotenusa en un triángulo rectángulo, aunque el dibujo esté girado?', 'Comment reconnais-tu l’hypoténuse d’un triangle rectangle, même quand la figure est tournée ?'),
+        q('¿Cuándo hay que sumar los cuadrados y cuándo restarlos? ¿Cómo te acuerdas?', 'Quand faut-il additionner les carrés, et quand faut-il les soustraire ? Comment t’en souviens-tu ?'),
+        q('Con una cuerda de 12 nudos se puede hacer un ángulo recto. ¿Cómo crees que lo hacían los constructores antiguos?', 'Avec une corde à 12 nœuds, on peut tracer un angle droit. Comment crois-tu que faisaient les bâtisseurs d’autrefois ?')
+      ]
+    },
+    'atlas:stat': {
+      nombre: q('El Puerto de las Estadísticas', 'Le Port des Statistiques'),
+      dato: q('En 1654, Blaise Pascal y Pierre de Fermat se escribieron cartas para repartir de forma justa el dinero de una partida de dados interrumpida. De esas cartas nació el cálculo de probabilidades.',
+        'En 1654, Blaise Pascal et Pierre de Fermat se sont écrit des lettres pour partager équitablement l’argent d’une partie de dés interrompue. De ces lettres est né le calcul des probabilités.'),
+      preguntas: [
+        q('¿En qué se diferencian la media y la mediana? Pon un ejemplo en el que den resultados muy distintos.', 'Quelle différence y a-t-il entre la moyenne et la médiane ? Donne un exemple où elles sont très différentes.'),
+        q('Si sacas tres veces seguidas un 6 con un dado, ¿es más difícil sacar otro 6 en la siguiente tirada? ¿Por qué?', 'Si tu obtiens trois 6 de suite avec un dé, est-il plus difficile d’obtenir un 6 au lancer suivant ? Pourquoi ?'),
+        q('¿Por qué una probabilidad nunca puede ser mayor que 1?', 'Pourquoi une probabilité ne peut-elle jamais dépasser 1 ?')
+      ]
+    },
+    'atlas:carnet': {
+      nombre: q('El carnet de deberes (proporcionalidad)', 'Le carnet de devoirs (proportionnalité)'),
+      dato: q('El primer mapa general de Francia lo levantó en el siglo XVIII la familia Cassini, a escala 1/86 400: una línea de 1 cm valía 864 metros de terreno.',
+        'La première carte générale de la France a été levée au XVIIIe siècle par la famille Cassini, à l’échelle 1/86 400 : un trait de 1 cm valait 864 mètres sur le terrain.'),
+      preguntas: [
+        q('¿Qué ejercicio del carnet te costó más? ¿Qué te ayudó a desbloquearlo: una pista, releer el enunciado, otra cosa?', 'Quel exercice du carnet t’a demandé le plus d’efforts ? Qu’est-ce qui t’a débloqué : un indice, relire l’énoncé, autre chose ?'),
+        q('En el programa de cálculo del ejercicio 35, se resta y luego se suma, y aun así es proporcional. ¿Por qué?', 'Dans le programme de calcul de l’exercice 35, on soustrait puis on ajoute, et pourtant c’est proportionnel. Pourquoi ?'),
+        q('El precio de los libros con 6 € de envío, ¿por qué no es proporcional al número de libros?', 'Le prix des livres avec 6 € de livraison : pourquoi n’est-il pas proportionnel au nombre de livres ?')
+      ]
+    },
+    'atlas:general': {
+      nombre: q('El Atlas de los Números', 'L’Atlas des Nombres'),
+      dato: q('La palabra «atlas» para un libro de mapas la usó por primera vez el cartógrafo Gerardus Mercator: su gran colección se publicó en 1595, un año después de su muerte.',
+        'Le mot « atlas » pour un livre de cartes a été employé pour la première fois par le cartographe Gerardus Mercator : son grand recueil a été publié en 1595, un an après sa mort.'),
+      preguntas: [
+        q('¿Qué isla del Atlas te resulta más fácil y cuál más difícil? ¿Por qué crees que es así?', 'Quelle île de l’Atlas te semble la plus facile, et laquelle la plus difficile ? Pourquoi, à ton avis ?'),
+        q('¿Has usado el botón «Données clés» o la lectura en voz alta? ¿Te ha ayudado a leer mejor el enunciado?', 'As-tu utilisé le bouton « Données clés » ou la lecture à voix haute ? Est-ce que ça t’a aidé à mieux lire l’énoncé ?'),
+        q('Elige un error que hayas cometido hoy. ¿Qué harías distinto la próxima vez?', 'Choisis une erreur que tu as faite aujourd’hui. Que ferais-tu autrement la prochaine fois ?')
+      ]
+    },
+
     /* ============ El Refugio ============ */
     'refugio:r1': {
       nombre: q('La luz de emergencia y su resistencia', 'L’éclairage de secours et sa résistance'),
