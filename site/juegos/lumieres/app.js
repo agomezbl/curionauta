@@ -132,9 +132,9 @@ function home() {
       <span class="ls" aria-hidden="true">${lit ? '★'.repeat(st.stars || 1) + '☆'.repeat(3 - (st.stars || 1)) : op ? '' : '🔒'}</span><span class="sr">${lit ? ' (terminée, ' + (st.stars || 1) + ' étoile' + ((st.stars || 1) > 1 ? 's' : '') + ')' : op ? '' : ' (verrouillée)'}</span></button>`;
   }).join('');
   paint(`
-  <header class="top">
-    <div class="brand"><span class="logo" aria-hidden="true">${lanternSvg(true)}</span><div><h1>Le Colporteur des Lumières</h1><p>Histoire · 4e · L’Europe des Lumières</p></div></div>
-    <button class="chip" data-go="settings" aria-label="Réglages">⚙️</button>
+  <header class="hero-scene small-h">${window.LUM_ART.scene(dc, { label: dc + ' lanterne' + (dc > 1 ? 's' : '') + ' allumée' + (dc > 1 ? 's' : '') + ' sur 6 dans une rue de Paris la nuit' })}
+    <div class="plate"><p class="kicker">Histoire · 4e · L’Europe des Lumières</p><h1>Le Colporteur des Lumières</h1></div>
+    <button class="chip gear" data-go="settings" aria-label="Réglages">⚙️</button>
   </header>
   <section class="hero">
     <div class="rankbox"><span class="rk">${r[1]}</span><div><b>${esc(r[2])}</b><small>${S.xp} ✒️ plumes${nr ? ' · encore ' + (nr[0] - S.xp) + ' pour « ' + esc(nr[2]) + ' »' : ''}</small></div>${streakDays() > 1 ? `<span class="streak" title="Jours d’affilée">🔥 ${streakDays()} j</span>` : ''}</div>
@@ -168,6 +168,7 @@ function lanternSvg(lit) {
 
 function route(r) {
   if (r === 'home') return home();
+  if (r === 'cover') return cover();
   if (r === 'locked') return modal('<p>🔒 Termine d’abord la mission précédente : les lanternes s’allument dans l’ordre.</p>' + esBlock('Termina primero la misión anterior: los faroles se encienden en orden.'), [{ t: 'D’accord', cls: 'gold' }]);
   if (r === 'locked-exam') return modal('<p>📝 L’examen blanc s’ouvre quand les six lanternes brillent.</p>' + esBlock('El examen de prueba se abre cuando los seis faroles están encendidos.'), [{ t: 'D’accord', cls: 'gold' }]);
   if (r === 'locked-cens') return modal('<p>✂️ Le Censeur t’attend après la mission 2.</p>' + esBlock('El Censor te espera después de la misión 2.'), [{ t: 'D’accord', cls: 'gold' }]);
@@ -181,19 +182,39 @@ function route(r) {
   if (r === 'settings') return settings();
 }
 
+/* ================================================================ PORTADA */
+function cover() {
+  VIEW = 'cover'; const dc = doneCount();
+  paint(`<section class="hero-scene cover-scene">${window.LUM_ART.scene(dc, { censeur: true, sx: 790, label: 'Paris, 1750 : le colporteur et ses livres interdits, les six lanternes de la rue, et le Censeur avec ses ciseaux' })}
+    <div class="plate big"><p class="kicker">Histoire · 4e · L’Europe des Lumières</p><h1>Le Colporteur des Lumières</h1></div></section>
+  <section class="cover-card">
+    <p class="pitch">Paris, 1750. Le <b>Censeur</b> veut éteindre toutes les idées nouvelles. Toi, jeune <b>colporteur</b>, tu fais circuler les livres interdits de Voltaire, Montesquieu et Rousseau. <b>Rallume les six lanternes de Paris</b> avant l’examen !</p>
+    ${esBlock('París, 1750. El <b>Censor</b> quiere apagar todas las ideas nuevas. Tú, joven <b>buhonero</b>, haces circular los libros prohibidos de Voltaire, Montesquieu y Rousseau. <b>¡Vuelve a encender los seis faroles de París</b> antes del examen!')}
+    <ul class="badges"><li>🕯️ 6 missions de 8 min</li><li>🔁 Révision chaque jour</li><li>📝 Examen blanc sur 20</li><li lang="es">🇪🇸 Ayuda en español</li></ul>
+    <div class="row center"><button class="btn gold big-cta" id="start" data-focus>${S.intro ? 'Continuer l’aventure →' : 'Commencer l’aventure →'}</button></div>
+    <p class="cover-par"><button class="linkb" id="par" lang="${S.pl === 'fr' ? 'fr' : 'es'}">${S.pl === 'fr' ? 'Vous êtes parent ? Voir le suivi' : '¿Eres madre o padre? Mira el seguimiento'}</button></p>
+  </section>`, 'cover');
+  bindEs(APP());
+  $('#start').onclick = () => (S.intro ? home() : intro(0));
+  $('#par').onclick = parents;
+}
+
 /* ================================================================ INTRODUCTION */
 const INTRO = [
-  { ico: '🌙', fr: 'Paris, 1750. Tu es un jeune <b>colporteur</b> : tu vas de rue en rue avec un sac rempli de livres… dont certains sont <b>interdits</b>.', es: 'París, 1750. Eres un joven <b>buhonero</b> (vendedor ambulante): vas de calle en calle con un saco lleno de libros… algunos de ellos <b>prohibidos</b>.' },
-  { ico: '✂️', fr: 'Le <b>Censeur</b> veut éteindre toutes les idées nouvelles. Chaque <b>mission</b> que tu réussis rallume une lanterne de Paris.', es: 'El <b>Censor</b> quiere apagar todas las ideas nuevas. Cada <b>misión</b> que superas vuelve a encender un farol de París.' },
-  { ico: '🧭', fr: 'Comment ça marche : une mission dure environ <b>8 minutes</b>. Reviens <b>un peu chaque jour</b> : le jeu te repose les questions que tu as ratées, juste quand il faut.', es: 'Cómo funciona: una misión dura unos <b>8 minutos</b>. Vuelve <b>un poco cada día</b>: el juego te repite las preguntas que fallaste justo cuando toca.' },
-  { ico: '👆', fr: 'Un conseil de colporteur : <b>lis toujours la question jusqu’au bout</b>. Parfois, avant de répondre, tu devras toucher le <b>mot qui peut te piéger</b>.', es: 'Un consejo de buhonero: <b>lee siempre la pregunta hasta el final</b>. A veces, antes de responder, tendrás que tocar la <b>palabra que te puede hacer caer en la trampa</b>.' }
+  { t: 'Ton métier : colporteur', ico: '🌙', fr: 'Paris, 1750. Tu es un jeune <b>colporteur</b> : tu vas de rue en rue avec un sac rempli de livres… dont certains sont <b>interdits</b>.', es: 'París, 1750. Eres un joven <b>buhonero</b> (vendedor ambulante): vas de calle en calle con un saco lleno de libros… algunos de ellos <b>prohibidos</b>.' },
+  { t: 'Ton ennemi : le Censeur', ico: '✂️', fr: 'Le <b>Censeur</b> veut éteindre toutes les idées nouvelles : il coupe, il interdit, il fait brûler les livres. Chaque <b>mission</b> que tu réussis rallume une lanterne de Paris et le fait reculer.', es: 'El <b>Censor</b> quiere apagar todas las ideas nuevas: corta, prohíbe y manda quemar los libros. Cada <b>misión</b> que superas vuelve a encender un farol de París y lo hace retroceder.' },
+  { t: 'Six lanternes à rallumer', ico: '🧭', fr: 'Comment ça marche : une mission dure environ <b>8 minutes</b>. Reviens <b>un peu chaque jour</b> : le jeu te repose les questions que tu as ratées, juste quand il faut.', es: 'Cómo funciona: una misión dura unos <b>8 minutos</b>. Vuelve <b>un poco cada día</b>: el juego te repite las preguntas que fallaste justo cuando toca.' },
+  { t: 'Le secret du colporteur', ico: '👆', fr: 'Un conseil de colporteur : <b>lis toujours la question jusqu’au bout</b>. Parfois, avant de répondre, tu devras toucher le <b>mot qui peut te piéger</b>.', es: 'Un consejo de buhonero: <b>lee siempre la pregunta hasta el final</b>. A veces, antes de responder, tendrás que tocar la <b>palabra que te puede hacer caer en la trampa</b>.' }
 ];
 function intro(i) {
   i = i || 0; const s = INTRO[i];
-  paint(`<div class="sheet scene">
+  paint(`<div class="sheet scene intro">
+    <div class="shead"><button class="x" id="quit" aria-label="Retour à la couverture">✕</button><div><small>Présentation · ${i + 1}/${INTRO.length}</small><h2>${esc(s.t)}</h2></div></div>
+    <div class="vigw">${window.LUM_ART.vignette(i)}</div>
     <div class="dots" aria-hidden="true">${INTRO.map((x, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="sico" aria-hidden="true">${s.ico}</div><p class="sfr">${s.fr} ${sayBtn(s.fr)}</p>${esBlock(s.es)}
-    <div class="row"><button class="btn gold" id="nx" data-focus>${i < INTRO.length - 1 ? 'Suivant →' : 'C’est parti !'}</button></div></div>`, 'scene');
+    <p class="sfr">${s.fr} ${sayBtn(s.fr)}</p>${esBlock(s.es)}
+    <div class="row">${i > 0 ? '<button class="btn" id="pv">← Retour</button>' : ''}<button class="btn gold" id="nx" data-focus>${i < INTRO.length - 1 ? 'Suivant →' : 'C’est parti ! 🕯️'}</button></div></div>`, 'scene');
+  $('#quit').onclick = cover; if ($('#pv')) $('#pv').onclick = () => intro(i - 1);
   bindEs(APP()); bindSay(APP());
   $('#nx').onclick = () => { if (i < INTRO.length - 1) intro(i + 1); else { S.intro = true; save(); home(); } };
 }
@@ -439,7 +460,7 @@ function finishRun() {
   S.xp += RUN.xp; save(); beep('big');
   const dc = doneCount();
   paint(`<div class="sheet result">
-    <div class="big-lamp ${RUN.mode === 'mission' ? 'pop' : ''}" aria-hidden="true">${lanternSvg(true)}</div>
+    ${RUN.mode === 'mission' ? `<div class="res-scene">${window.LUM_ART.scene(dc, { ignite: D.MISSIONS.findIndex(m => m.id === RUN.meta.mid), label: dc + ' lanterne' + (dc > 1 ? 's' : '') + ' allumée' + (dc > 1 ? 's' : '') + ' sur 6' })}</div>` : `<div class="big-lamp" aria-hidden="true">${lanternSvg(true)}</div>`}
     <h2>${esc(title)}</h2><p class="stars">${esc(sub)}</p><p class="xpg">+${RUN.xp} ✒️ plumes</p>
     ${RUN.mode === 'mission' && dc === 6 ? '<p class="fb ok">Les six lanternes brillent : l’examen blanc est ouvert !</p>' : ''}
     ${RUN.mode === 'mission' && dc === 2 && RUN.meta.mid === 'm2' ? '<p class="fb ok">✂️ Le Défi du Censeur est ouvert !</p>' : ''}
@@ -599,7 +620,7 @@ function settings() {
     <p><b>Aide en espagnol</b> <span class="small">(Ayuda en español)</span></p>
     <div class="seg" id="esm">${[['demande', 'À la demande'], ['toujours', 'Toujours visible'], ['non', 'Désactivée']].map(([v, t]) => `<button data-v="${v}" aria-pressed="${S.esMode === v}">${t}</button>`).join('')}</div>
     <p><b>Sons</b></p><div class="seg" id="snd"><button data-v="1" aria-pressed="${S.sound}">Activés</button><button data-v="0" aria-pressed="${!S.sound}">Coupés</button></div>
-    <p class="small">La progression est enregistrée sur cet appareil. · Version 1.0 beta</p>`, [{ t: 'Revoir l’introduction', fn: () => intro(0) }, { t: 'Fermer', cls: 'gold', fn: home }]);
+    <p class="small">La progression est enregistrée sur cet appareil. · Version 1.1 beta</p>`, [{ t: 'Revoir la présentation', fn: cover }, { t: 'Fermer', cls: 'gold', fn: home }]);
   $$('#esm button', m).forEach(b => b.onclick = () => { S.esMode = b.dataset.v; save(); $$('#esm button', m).forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
   $$('#snd button', m).forEach(b => b.onclick = () => { S.sound = b.dataset.v === '1'; save(); $$('#snd button', m).forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
 }
@@ -607,5 +628,5 @@ function settings() {
 /* ================================================================ départ */
 window.addEventListener('storage', e => { if (e.key === KEY && VIEW === 'home') { S = load(); home(); } });
 window.__LUM = { get S() { return S; }, set S(v) { S = v; }, route, home, ALLQ, D, gradeWrite, norm, chunkKeys, KEY, save, load: () => { S = load(); } };
-if (S.intro) home(); else intro(0);
+if (S.intro) home(); else cover();
 })();

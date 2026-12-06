@@ -5,7 +5,7 @@ del colegio (cronología, vocabulario y competencias). Contenido **en francés**
 opcional en cada pantalla. Pensado para un alumno de 13 años al que le cuesta mantener la atención y que a veces lee las
 preguntas demasiado rápido.
 
-- Dirección: `/juegos/lumieres/` · código: `site/juegos/lumieres/` (`data.js` contenido, `app.js` motor, `index.html` estilos)
+- Dirección: `/juegos/lumieres/` · código: `site/juegos/lumieres/` (`data.js` contenido, `app.js` motor, `scene.js` ilustraciones SVG, `index.html` estilos)
 - Guardado: `localStorage` **`curionauta-lumieres-v1`** (no cambiar sin migración: la Estación lo lee)
 - Prueba: `node tools/test-lumieres.js` (sirve `site/`; con `ROOT=dist` prueba lo montado)
 
@@ -28,6 +28,9 @@ preguntas demasiado rápido.
 
 ## Historial
 - **v1.0 beta (06/12/2026)**: primera versión. 6 misiones, 67 preguntas, Censor, examen blanco, ficha, plan, padres.
+- **v1.1 beta (06/12/2026)**: portada ilustrada (calle de París de noche con los seis faroles, el colporteur y el Censor; `scene.js`),
+  presentación con viñetas dibujadas, cabecera ilustrada en el inicio que se ilumina con cada misión, farol que se enciende al terminar
+  una misión. El juego sale también en la portada pública de curionaut.org (ES/FR).
 
 ## Ideas pendientes
 - Voces pregrabadas en francés (hoy usa la voz del navegador con el botón 🔊).
