@@ -1,0 +1,11 @@
+# Configuración mínima para desplegar las Edge Functions del Rincón del Abuelo con la CLI de Supabase.
+# Las tablas no se crean desde aquí: los .sql de esta carpeta se pegan a mano en el SQL Editor.
+project_id = "curionauta"
+
+# Sin comprobación de JWT: la función pone su propia seguridad (código de 4 cifras, clave del panel
+# y una cabecera interna entre las dos funciones).
+[functions.abuelo]
+verify_jwt = false
+
+[functions.abuelo-trabajo]
+verify_jwt = false

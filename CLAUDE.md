@@ -15,6 +15,9 @@ lea el progreso de cada juego desde `localStorage`.
   `panel-de-uso.sql`: esquema `panel` (resumen, familias, dias) solo para el SQL Editor; cuenta y fecha, no lee contenido.
 - `voces/` + `tools/voces-*.js` → inventario y grabación de voces de los mentores (ElevenLabs, pendiente).
 - `docs/PUBLICAR.md` (publicación) y `docs/COMO-TRABAJAMOS.md` (método de trabajo con Alejandro).
+- **Rincón del Abuelo** (`site/abuelo/`, `supabase/0034_abuelo.sql`, `supabase/functions/abuelo*`): página privada para el padre
+  de Alejandro, que pide planos de obra hablando con «el Aparejador» (Haiku pregunta, Opus dibuja, Sonnet revisa). Ficha: `docs/ABUELO.md`.
+  `0034` **pendiente de que Alejandro lo ejecute**, igual que los secretos de Supabase y GitHub que ahí se explican.
 
 ## Publicación
 Cloudflare **Workers** (no Pages) conectado a este repo: `wrangler.jsonc` ejecuta `bash tools/montar.sh` y publica `dist/`.
@@ -66,7 +69,8 @@ node tools/test-atlas.js                                           # L'Atlas des
 node tools/test-refugio.js                                         # El Refugio: los tres retos tocando la escena, y el francés (47)
 node tools/test-lumieres.js                                        # Le Colporteur des Lumières: misión, repaso, Censor, examen, ficha, padres, PC y móvil (58)
 AXE=/ruta/axe.min.js node tools/test-accesibilidad.js              # WCAG 2.1 AA
-PGHOST=/socket PGPORT=5499 bash tools/prueba-sql.sh                # reglas de Supabase sobre Postgres local (59, con el monedero y el panel)
+PGHOST=/socket PGPORT=5499 bash tools/prueba-sql.sh                # reglas de Supabase sobre Postgres local (81, con el monedero, el panel y el Rincón del Abuelo)
+node tools/test-abuelo.js                                          # Rincón del Abuelo: lógica del servidor, plano, web y panel en PC y móvil (148)
 ```
 
 ## Pendiente (nov 2026)

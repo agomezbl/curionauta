@@ -1,0 +1,39 @@
+/* Panel de Alejandro: mismo sistema que el rincón, más denso, para ordenador y móvil. */
+body{font-size:17px}
+main.panel{max-width:1080px;padding:16px 20px 60px}
+.pest{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 16px;border-bottom:2px solid var(--raya)}
+.pest button{border:0;background:none;padding:10px 14px;font-weight:700;font-size:17px;border-bottom:4px solid transparent;margin-bottom:-2px;color:var(--gris)}
+.pest button[aria-selected="true"]{color:var(--grafito);border-color:var(--cinta)}
+.pest .n{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--cinta);color:var(--grafito);font-size:14px}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.cifra{background:#fff;border:2px solid var(--raya);border-radius:14px;padding:14px 16px}
+.cifra .v{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.cifra .l{color:var(--gris);font-size:15px}
+.barra-gasto{height:12px;background:var(--hormigon);border-radius:99px;margin-top:10px;overflow:hidden}
+.barra-gasto span{display:block;height:100%;background:var(--plano)}
+.barra-gasto.alta span{background:var(--rojo)}
+.tabla{width:100%;border-collapse:collapse;background:#fff;border:2px solid var(--raya);border-radius:14px;overflow:hidden}
+.tabla th,.tabla td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--raya);vertical-align:top}
+.tabla th{font-size:14px;color:var(--gris);font-weight:700;background:#f6f7f5}
+.tabla td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tabla tr.clic{cursor:pointer}.tabla tr.clic:hover td{background:#fafbf9}
+.tabla button.enlace{background:none;border:0;padding:0;font-weight:700;color:var(--plano);text-align:left;text-decoration:underline}
+.ok{color:var(--si);font-weight:700}.mal{color:var(--rojo);font-weight:700}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:820px){.dos{grid-template-columns:1fr}.tabla .opc{display:none}}
+.campo{display:grid;gap:4px;margin:10px 0}
+.campo input,.campo select,.campo textarea{border:2px solid var(--grafito);border-radius:10px;padding:10px 12px;font-size:18px;background:#fff;width:100%}
+.campo small{color:var(--gris)}
+.interruptor{display:flex;gap:10px;align-items:center;font-weight:700;margin:12px 0}
+.interruptor input{width:28px;height:28px}
+.btn.peq{min-height:44px;font-size:16px;padding:6px 12px}
+pre.json{background:#f6f7f5;border:1px solid var(--raya);border-radius:10px;padding:12px;overflow:auto;font-size:14px;max-height:360px}
+.charla .msg{max-width:100%}
+audio{width:100%;margin-top:8px}
+.mejora{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--raya)}
+.mejora input{width:24px;height:24px;margin-top:3px;flex:none}
+.mejora.hecha span{text-decoration:line-through;color:var(--gris)}
+.cuad-fila{display:grid;grid-template-columns:1fr 2fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--raya)}
+@media (max-width:640px){.cuad-fila{grid-template-columns:1fr}}
+main.panel .tarjeta,.tabla-caja{overflow-x:auto}
+@media (max-width:640px){.tabla th,.tabla td{padding:8px 6px;font-size:15px}.cifra .v{font-size:26px}}

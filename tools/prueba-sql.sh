@@ -1,5 +1,5 @@
 #!/bin/bash
-# Prueba las migraciones 0031, 0032, 0033 y el panel de uso en un Postgres local de usar y tirar.
+# Prueba las migraciones 0031, 0032, 0033, 0034 (Rincón del Abuelo) y el panel de uso en un Postgres local de usar y tirar.
 # Uso: PGHOST=/ruta/socket PGPORT=5499 bash tools/prueba-sql.sh
 set -e
 cd "$(dirname "$0")/.."
@@ -99,5 +99,24 @@ espera "panel: hoy hay logros apuntados" "t" "$(q -c "select logros > 0 from pan
 espera "panel: una familia no puede usarlo" "ERROR" "$(q -c "$(como $PAPA "select * from panel.resumen()")" 2>&1 | grep -o ERROR | head -1)"
 espera "panel: anon no puede usarlo" "ERROR" "$(q -c "begin; set local role anon; select * from panel.familias(); commit;" 2>&1 | grep -o ERROR | head -1)"
 espera "panel: un niño no puede leer la vista de actividad" "ERROR" "$(q -c "$(como $NIL "select count(*) from panel.actividad")" 2>&1 | grep -o ERROR | head -1)"
+# ---------- Rincón del Abuelo (0034): solo la función del servidor entra ----------
+q -f supabase/0034_abuelo.sql >/dev/null
+q -f supabase/0034_abuelo.sql >/dev/null   # dos veces: no debe romper nada
+srv() { q -c "begin; set local role service_role; $1; commit;"; }
+srv "insert into abuelo_consultas(id,titulo) values ('d0000000-0000-0000-0000-000000000001','Tabique'); insert into abuelo_mensajes(consulta_id,autor,texto) values ('d0000000-0000-0000-0000-000000000001','abuelo','Quiero un tabique'); insert into abuelo_costes(consulta_id,agente,modelo,usd) values ('d0000000-0000-0000-0000-000000000001','delineante','claude-opus-5-5',0.17),('d0000000-0000-0000-0000-000000000001','capataz','claude-haiku-5-5',0.003); insert into abuelo_cuaderno(clave,valor) values ('Cocina: medidas','3,20 × 2,80 m')" >/dev/null
+espera "abuelo: la función del servidor guarda y lee" "1" "$(srv "select count(*) from abuelo_mensajes" | head -1)"
+espera "abuelo: los ajustes nacen con 10 planos al día y 15 \$" "10|15.00|false" "$(q -c "select max_dia||'|'||presupuesto_usd||'|'||pausado from abuelo_ajustes")"
+espera "abuelo: la carpeta de archivos es privada" "f" "$(q -c "select public from storage.buckets where id='abuelo'")"
+for t in abuelo_consultas abuelo_mensajes abuelo_cuaderno abuelo_costes abuelo_ajustes abuelo_sesiones; do
+  espera "abuelo: Nil no puede leer $t" "ERROR" "$(q -c "$(como $NIL "select count(*) from $t")" 2>&1 | grep -o ERROR | head -1)"
+  espera "abuelo: anon no puede leer $t" "ERROR" "$(q -c "begin; set local role anon; select count(*) from $t; commit;" 2>&1 | grep -o ERROR | head -1)"
+done
+falla "abuelo: el padre (cuenta de la Estación) tampoco escribe en el cuaderno" "insert into abuelo_cuaderno(clave,valor) values ('x','y')" $PAPA
+espera "abuelo: las cuentas suman el gasto del mes y un plano hoy" "0.17300|1" "$(srv "select (abuelo_cuentas()->>'gasto_mes')||'|'||(abuelo_cuentas()->>'planos_hoy')" | head -1)"
+espera "abuelo: Nil no puede pedir las cuentas" "ERROR" "$(q -c "$(como $NIL "select abuelo_cuentas()")" 2>&1 | grep -o ERROR | head -1)"
+falla "abuelo: valoración inventada, rechazada" "update abuelo_consultas set valoracion='genial'" 10000000-0000-0000-0000-000000000009
+espera "abuelo: valoración inventada, rechazada (servidor)" "ERROR" "$(srv "update abuelo_consultas set valoracion='genial'" 2>&1 | grep -o ERROR | head -1)"
+espera "abuelo: no hay dos claves iguales en el cuaderno" "ERROR" "$(srv "insert into abuelo_cuaderno(clave,valor) values ('cocina: MEDIDAS','otra')" 2>&1 | grep -o ERROR | head -1)"
+espera "abuelo: borrar una consulta borra sus mensajes y deja el coste" "0|2" "$(srv "delete from abuelo_consultas; select (select count(*) from abuelo_mensajes)||'|'||(select count(*) from abuelo_costes)" | tail -2 | head -1)"
 psql -U postgres -qc "drop database $DB" >/dev/null
 echo "$ok bien, $mal mal"; [ $mal -eq 0 ]
