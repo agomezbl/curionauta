@@ -29,7 +29,7 @@ const strip = h => String(h || '').replace(/<[^>]+>/g, '');
 
 /* ---------------------------------------------------------------- partie */
 function estLang() { try { const e = JSON.parse(localStorage.getItem('estacion-nil-v1') || '{}'); if (e.lang === 'fr' || e.lang === 'es') return e.lang; } catch (e) {} try { return /^fr/i.test(navigator.language || '') ? 'fr' : 'es'; } catch (e) { return 'es'; } }
-function nouveau() { return { v: 1, xp: 0, intro: false, m: {}, cards: {}, kw: { ok: 0, ko: 0 }, exam: [], cens: { best: 0, plays: 0 }, days: {}, esUsed: 0, esMode: estLang() === 'fr' ? 'non' : 'demande', sound: true, pl: estLang(), savedAt: 0 }; }
+function nouveau() { return { v: 1, xp: 0, intro: false, m: {}, cards: {}, kw: { ok: 0, ko: 0 }, exam: [], cens: { best: 0, plays: 0 }, days: {}, esUsed: 0, esMode: estLang() === 'fr' ? 'non' : 'demande', sound: true, music: true, pl: estLang(), savedAt: 0 }; }
 function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v === 1) { const n = nouveau(); Object.keys(n).forEach(k => { if (s[k] === undefined) s[k] = n[k]; }); return s; } } catch (e) {}
   return nouveau();
@@ -56,21 +56,16 @@ function reviewSet() {
 function streakDays() { let n = 0; const d = new Date(); for (;;) { if ((S.days[ymd(d)] || 0) >= 60) { n++; d.setDate(d.getDate() - 1); } else break; } return n; }
 
 /* ---------------------------------------------------------------- son et voix */
-let AC = null;
-function beep(ok) {
-  if (!S.sound) return;
-  try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    const notes = ok === 'big' ? [523, 659, 784, 1047] : ok ? [659, 880] : [220, 185];
-    notes.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = ok ? 'triangle' : 'sine'; o.frequency.value = f; o.connect(g); g.connect(AC.destination);
-      const t = AC.currentTime + i * 0.09; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22); o.start(t); o.stop(t + 0.25); });
-  } catch (e) {}
-}
+const V = window.LUM_VOY;
+function beep(ok, combo) { V.sfx.on = !!S.sound; if (ok === 'big') V.sfx.fanfare(); else if (ok) V.sfx.ok(combo || 0); else V.sfx.ko(); }
+/* musique : démarre au premier geste (les navigateurs l'exigent) si elle est activée */
+function musicSync() { if (S.music) V.music.start(); else V.music.stop(); const b = $('#mus'); if (b) { b.setAttribute('aria-pressed', String(!!S.music)); b.title = S.music ? 'Couper la musique' : 'Mettre la musique'; } }
+document.addEventListener('pointerdown', function first() { document.removeEventListener('pointerdown', first); V.sfx.on = !!S.sound; if (S.music) V.music.start(); }, { passive: true });
 function say(text) {
   try {
     if (!('speechSynthesis' in window)) return; speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(strip(text).replace(/\bXVIIIe\b/g, 'dix-huitième').replace(/\bXIXe\b/g, 'dix-neuvième').replace(/\bXVIIe\b/g, 'dix-septième').replace(/\bXVIe\b/g, 'seizième'));
-    u.lang = 'fr-FR'; u.rate = 0.92; const v = speechSynthesis.getVoices().filter(x => /^fr/i.test(x.lang)); if (v.length) u.voice = v[0]; speechSynthesis.speak(u);
+    u.lang = 'fr-FR'; u.rate = 0.92; const v = speechSynthesis.getVoices().filter(x => /^fr/i.test(x.lang)); if (v.length) u.voice = v[0]; V.music.duck(true); u.onend = u.onerror = () => V.music.duck(false); speechSynthesis.speak(u);
   } catch (e) {}
 }
 const hush = () => { try { speechSynthesis.cancel(); } catch (e) {} };
@@ -103,7 +98,7 @@ const sayBtn = t => `<button class="sayb" data-say="${esc(strip(t))}" aria-label
 function modal(html, actions) {
   const m = document.createElement('div'); m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
   m.innerHTML = `<div class="mbox">${html}<div class="mact">${actions.map((a, i) => `<button class="btn ${a.cls || ''}" data-i="${i}">${a.t}</button>`).join('')}</div></div>`;
-  const lab = m.querySelector('.mbox > h2, .mbox > p'); if (lab) m.setAttribute('aria-label', strip(lab.innerHTML).trim().slice(0, 120));
+  const lab = m.querySelector('.mbox h2, .mbox p'); if (lab) m.setAttribute('aria-label', strip(lab.innerHTML).trim().slice(0, 120));
   document.body.appendChild(m); const close = () => m.remove();
   $$('.mact button', m).forEach(b => b.onclick = () => { close(); const a = actions[+b.dataset.i]; if (a.fn) a.fn(); });
   m.addEventListener('click', e => { if (e.target === m) close(); });
@@ -113,50 +108,60 @@ function modal(html, actions) {
 }
 
 /* ================================================================ ACCUEIL */
-function home() {
-  VIEW = 'home';
+function home(opts) {
+  VIEW = 'home'; opts = opts || {};
   const dc = doneCount(), r = rank(S.xp), nr = nextRank(S.xp), due = dueList().length;
   const nextM = D.MISSIONS.find(m => !(S.m[m.id] && S.m[m.id].done));
-  const dawn = dc / D.MISSIONS.length;
-  document.documentElement.style.setProperty('--dawn', dawn.toFixed(2));
+  document.documentElement.style.setProperty('--dawn', (dc / D.MISSIONS.length).toFixed(2));
   const last = S.exam.length ? S.exam[S.exam.length - 1] : null;
-  let next;
-  if (nextM) next = `<button class="btn big gold" data-go="mission:${nextM.id}" data-focus><span class="bi">${nextM.icon}</span><span><b>Mission ${D.MISSIONS.indexOf(nextM) + 1} · ${esc(nextM.titre)}</b><small>Environ 8 minutes</small></span></button>`;
-  else if (!last || last.note < 16) next = `<button class="btn big gold" data-go="exam" data-focus><span class="bi">📝</span><span><b>Examen blanc</b><small>${last ? 'Dernière note : ' + last.note + '/20 · vise 16 !' : '20 points · comme le vrai'}</small></span></button>`;
-  else next = `<button class="btn big gold" data-go="fiche" data-focus><span class="bi">📜</span><span><b>Relire ma fiche</b><small>Tu es prêt·e. Une dernière lecture la veille !</small></span></button>`;
-  const lant = D.MISSIONS.map((m, i) => {
-    const st = S.m[m.id] || {}, op = unlocked(i), lit = !!st.done;
-    return `<button class="lant ${lit ? 'lit' : ''} ${op ? '' : 'locked'}" data-go="${op ? 'mission:' + m.id : 'locked'}">
-      <span class="lamp" aria-hidden="true">${lanternSvg(lit)}</span>
-      <span class="ln">Mission ${i + 1}</span><span class="lt">${esc(m.titre)}</span>
-      <span class="ls" aria-hidden="true">${lit ? '★'.repeat(st.stars || 1) + '☆'.repeat(3 - (st.stars || 1)) : op ? '' : '🔒'}</span><span class="sr">${lit ? ' (terminée, ' + (st.stars || 1) + ' étoile' + ((st.stars || 1) > 1 ? 's' : '') + ')' : op ? '' : ' (verrouillée)'}</span></button>`;
-  }).join('');
+  const done = {}; D.MISSIONS.forEach(m => { if (S.m[m.id] && S.m[m.id].done) done[m.id] = S.m[m.id].stars || 1; });
+  const tr = opts.travel; const at = tr ? tr.from : (nextM ? (D.MISSIONS[Math.max(0, D.MISSIONS.indexOf(nextM) - 1)].id) : 'm6');
+  const wide = window.innerWidth >= 760;
+  const mapSvg = V.map({ done, cur: nextM ? nextM.id : null, at: nextM && D.MISSIONS.indexOf(nextM) === 0 ? 'm1' : at, exam: last ? last.note : 0, examOpen: examOpen(), wide });
+  let nb;
+  if (nextM) { const c = V.CITIES[nextM.id], idx = D.MISSIONS.indexOf(nextM) + 1;
+    nb = `<div class="nextbar"><div class="nb"><small>${dc ? 'Prochaine étape' : 'Première étape'} · ${idx}/6</small><b>${esc(c.nom)} · ${esc(nextM.titre)}</b></div><button class="btn gold" data-go="brief:${nextM.id}" data-focus>Partir ! 🐎</button></div>`; }
+  else nb = `<div class="nextbar"><div class="nb"><small>Le voyage est fini</small><b>${last ? 'Examen blanc : ' + last.note + '/20' + (last.note >= 16 ? ' · bravo !' : ' · vise 16 !') : 'Retour à Paris : l’examen blanc'}</b></div><button class="btn gold" data-go="exam" data-focus>${last ? 'Refaire' : 'Commencer'} 📝</button></div>`;
+  const steps = D.MISSIONS.map((m, i) => { const st = S.m[m.id], c = V.CITIES[m.id], op = unlocked(i), cur = nextM && nextM.id === m.id;
+    return `<li><button class="step ${st && st.done ? 'done' : ''} ${cur ? 'cur' : ''} ${op ? '' : 'locked'}" data-go="${op ? 'brief:' + m.id : 'locked'}"><span class="sm" aria-hidden="true">${st && st.done ? '✓' : i + 1}</span><span class="st"><b>${esc(c.nom)}</b><small>${esc(m.titre)}</small></span><span class="ss" aria-hidden="true">${st && st.done ? '★'.repeat(st.stars || 1) + '☆'.repeat(3 - (st.stars || 1)) : op ? '' : '🔒'}</span><span class="sr">${st && st.done ? ' (réussie, ' + (st.stars || 1) + ' étoile' + ((st.stars || 1) > 1 ? 's' : '') + ')' : op ? '' : ' (pas encore ouverte)'}</span></button></li>`; }).join('');
   paint(`
-  <header class="hero-scene small-h">${window.LUM_ART.scene(dc, { label: dc + ' lanterne' + (dc > 1 ? 's' : '') + ' allumée' + (dc > 1 ? 's' : '') + ' sur 6 dans une rue de Paris la nuit' })}
-    <div class="plate"><p class="kicker">Histoire · 4e · L’Europe des Lumières</p><h1>Le Colporteur des Lumières</h1></div>
-    <button class="chip gear" data-go="settings" aria-label="Réglages">⚙️</button>
+  <header class="topbar"><div class="brand"><span aria-hidden="true">${lanternSvg(true)}</span><div><h1>Le Colporteur des Lumières</h1><p class="sub">Histoire · 4e · L’Europe des Lumières</p></div></div>
+    <span class="rkchip" title="Ton rang"><span class="ri" aria-hidden="true">${r[1]}</span><span>${esc(r[2])}<small>${S.xp} ✒️${nr ? ' · ' + (nr[0] - S.xp) + ' pour ' + esc(nr[2]) : ''}</small></span></span>
+    <button class="chip" id="mus" aria-pressed="${!!S.music}" aria-label="Musique">🎵</button>
+    <button class="chip" data-go="settings" aria-label="Réglages">⚙️</button>
   </header>
-  <section class="hero">
-    <div class="rankbox"><span class="rk">${r[1]}</span><div><b>${esc(r[2])}</b><small>${S.xp} ✒️ plumes${nr ? ' · encore ' + (nr[0] - S.xp) + ' pour « ' + esc(nr[2]) + ' »' : ''}</small></div>${streakDays() > 1 ? `<span class="streak" title="Jours d’affilée">🔥 ${streakDays()} j</span>` : ''}</div>
-    <p class="story">${dc === 0 ? 'Paris, 1750. Le Censeur veut éteindre toutes les idées nouvelles. Toi, jeune colporteur, tu fais circuler les livres interdits. <b>Rallume les six lanternes avant l’examen !</b>' : dc < 6 ? `<b>${dc} lanterne${dc > 1 ? 's' : ''} sur 6</b> brillent déjà. Le Censeur recule… Continue !` : '<b>Les six lanternes brillent !</b> Paris est éclairé. Il reste à vaincre l’examen blanc.'}</p>
-    ${esBlock(dc === 0 ? 'París, 1750. El Censor quiere apagar todas las ideas nuevas. Tú, joven buhonero, haces circular los libros prohibidos. <b>¡Vuelve a encender los seis faroles antes del examen!</b>' : '')}
+  <section class="mapcard" aria-label="Le Grand Tour du colporteur">
+    <div class="cart"><b>Le Grand Tour</b><small>${dc}/6 étapes · ${dc ? 'le Censeur recule…' : 'de Paris à Saint-Pétersbourg'}</small></div>
+    ${mapSvg}
+    ${nb}
   </section>
-  <section class="today" aria-label="Aujourd’hui">
-    <h2>Aujourd’hui</h2>
-    <div class="tdo">${next}
-      ${due ? `<button class="btn big" data-go="review"><span class="bi">🔁</span><span><b>Révision du jour</b><small>${Math.min(due, 10)} question${due > 1 ? 's' : ''} à revoir · 4 min</small></span></button>` : (dc ? `<div class="okday">✅ Révision du jour faite. Reviens demain !</div>` : '')}
-    </div>
-  </section>
-  <section class="street" aria-label="Les missions"><h2>Les lanternes de Paris</h2><div class="lants">${lant}
-    <button class="lant exam ${examOpen() ? '' : 'locked'}" data-go="${examOpen() ? 'exam' : 'locked-exam'}"><span class="lamp" aria-hidden="true">📝</span><span class="ln">Final</span><span class="lt">Examen blanc</span><span class="ls">${last ? last.note + '/20' : examOpen() ? '' : '<span aria-hidden="true">🔒</span><span class="sr">(verrouillé)</span>'}</span></button></div></section>
+  ${dc === 0 ? `<section class="hero"><p class="story">Ton sac est plein de livres interdits. <b>Six villes d’Europe</b> t’attendent : à chaque étape réussie, tu reçois un <b>sceau</b> et ton carrosse avance. Touche aussi les <b>villes avec un « ? »</b> pour découvrir leurs secrets.</p>${esBlock('Tu saco está lleno de libros prohibidos. <b>Seis ciudades de Europa</b> te esperan: en cada etapa superada recibes un <b>sello</b> y tu carruaje avanza. Toca también las <b>ciudades con «?»</b> para descubrir sus secretos.')}</section>` : ''}
+  ${due ? `<section class="today" aria-label="Aujourd’hui"><h2>Aujourd’hui</h2><div class="tdo"><button class="btn big" data-go="review"><span class="bi">📬</span><span><b>Le courrier du jour</b><small>${Math.min(due, 10)} question${due > 1 ? 's' : ''} à revoir · 4 min · bonus ✒️</small></span></button></div></section>` : (dc ? '<section class="today"><div class="okday">✅ Courrier du jour livré. Reviens demain !</div></section>' : '')}
+  <section aria-label="Les étapes"><h2 class="h2s">Les étapes</h2><ol class="steps">${steps}</ol></section>
   <section class="tools" aria-label="Outils">
-    <button class="tool ${censOpen() ? '' : 'locked'}" data-go="${censOpen() ? 'censeur' : 'locked-cens'}"><span>✂️</span><b>Défi du Censeur</b><small>${censOpen() ? (S.cens.best ? 'Record : ' + S.cens.best : 'Vrai ou faux ? 60 s') : 'Après la mission 2'}</small></button>
+    <button class="tool ${censOpen() ? '' : 'locked'}" data-go="${censOpen() ? 'censeur' : 'locked-cens'}"><span>✂️</span><b>Défi du Censeur</b><small>${censOpen() ? (S.cens.best ? 'Record : ' + S.cens.best : 'Vrai ou faux ? 60 s') : 'Après l’étape 2'}</small></button>
+    <button class="tool ${examOpen() ? '' : 'locked'}" data-go="${examOpen() ? 'exam' : 'locked-exam'}"><span>📝</span><b>Examen blanc</b><small>${last ? 'Dernière note : ' + last.note + '/20' : examOpen() ? 'Noté sur 20' : 'Après les 6 étapes'}</small></button>
     <button class="tool" data-go="fiche"><span>📜</span><b>Ma fiche</b><small>Tout le cours, à imprimer</small></button>
     <button class="tool" data-go="plan"><span>🗓️</span><b>Plan sur 7 jours</b><small>Un peu chaque jour</small></button>
     <button class="tool" data-go="parents"><span>👨‍👩‍👦</span><b>${S.pl === 'fr' ? 'Espace parents' : 'Para padres'}</b><small>${S.pl === 'fr' ? 'Progrès et conseils' : 'Progreso y consejos'}</small></button>
+    <button class="tool" data-go="cover"><span>🏮</span><b>La rue de Paris</b><small>Revoir la couverture</small></button>
   </section>`, 'home');
   bindEs(APP());
   $$('[data-go]', APP()).forEach(b => b.onclick = () => route(b.dataset.go));
+  $('#mus').onclick = () => { S.music = !S.music; save(); musicSync(); };
+  const svg = $('.voy-map', APP());
+  const act = (el, fn) => { el.addEventListener('click', fn); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } }); };
+  $$('.city', svg).forEach(g => act(g, () => { const id = g.dataset.city; if (id === 'exam') return route(examOpen() ? 'exam' : 'locked-exam'); const i = D.MISSIONS.findIndex(m => m.id === id); route(unlocked(i) ? 'brief:' + id : 'locked'); }));
+  $$('.curio', svg).forEach(g => act(g, () => curio(+g.dataset.curio)));
+  if (tr) { V.sfx.on = !!S.sound; setTimeout(() => V.travel(svg, tr.from, tr.to, () => {
+      const node = svg.querySelector(`.city[data-city="${tr.to}"]`); if (node) { const [x, y] = V.fx.center(node); V.fx.burst(x, y, 22); }
+      V.sfx.coin(); toast(`🐎 Tu arrives à ${V.CITIES[tr.to].nom} !`); }), 500); }
+  if (opts.confetti) { V.fx.confetti(120); beep('big'); }
+}
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.classList.add('out'), 2400); setTimeout(() => d.remove(), 3000); }
+function curio(i) {
+  const c = V.CURIO[i]; S.curio = S.curio || {}; const nouv = !S.curio[c.k]; S.curio[c.k] = 1; if (nouv) { S.xp += 5; save(); V.sfx.coin(); }
+  modal(`<div class="factcard"><div class="fico" aria-hidden="true">📜</div><h2>${esc(c.nom)}</h2><p>${esc(c.fr)}</p>${esBlock(esc(c.es))}${nouv ? '<p class="small">+5 ✒️ pour ta curiosité !</p>' : ''}</div>`, [{ t: 'Merci !', cls: 'gold' }]);
 }
 function lanternSvg(lit) {
   return `<svg viewBox="0 0 40 56"><defs><radialGradient id="g${lit ? 1 : 0}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${lit ? '#fff3c4' : '#4a5470'}"/><stop offset=".6" stop-color="${lit ? '#ffc861' : '#2c3550'}"/><stop offset="1" stop-color="${lit ? '#e8902a' : '#222a40'}"/></radialGradient></defs>
@@ -169,10 +174,11 @@ function lanternSvg(lit) {
 function route(r) {
   if (r === 'home') return home();
   if (r === 'cover') return cover();
-  if (r === 'locked') return modal('<p>🔒 Termine d’abord la mission précédente : les lanternes s’allument dans l’ordre.</p>' + esBlock('Termina primero la misión anterior: los faroles se encienden en orden.'), [{ t: 'D’accord', cls: 'gold' }]);
-  if (r === 'locked-exam') return modal('<p>📝 L’examen blanc s’ouvre quand les six lanternes brillent.</p>' + esBlock('El examen de prueba se abre cuando los seis faroles están encendidos.'), [{ t: 'D’accord', cls: 'gold' }]);
-  if (r === 'locked-cens') return modal('<p>✂️ Le Censeur t’attend après la mission 2.</p>' + esBlock('El Censor te espera después de la misión 2.'), [{ t: 'D’accord', cls: 'gold' }]);
+  if (r === 'locked') return modal('<p>🔒 Le carrosse va d’étape en étape : termine d’abord l’étape précédente.</p>' + esBlock('El carruaje va de etapa en etapa: termina primero la etapa anterior.'), [{ t: 'D’accord', cls: 'gold' }]);
+  if (r === 'locked-exam') return modal('<p>📝 L’examen blanc t’attend à Paris, à la fin du voyage (après les six étapes).</p>' + esBlock('El examen de prueba te espera en París, al final del viaje (después de las seis etapas).'), [{ t: 'D’accord', cls: 'gold' }]);
+  if (r === 'locked-cens') return modal('<p>✂️ Le Censeur t’attend après l’étape 2 (Ferney).</p>' + esBlock('El Censor te espera después de la etapa 2 (Ferney).'), [{ t: 'D’accord', cls: 'gold' }]);
   if (r.startsWith('mission:')) return mission(r.slice(8));
+  if (r.startsWith('brief:')) return brief(r.slice(6));
   if (r === 'review') { const qs = reviewSet(); if (!qs.length) return home(); return startRun('review', qs, {}); }
   if (r === 'exam') return startExam();
   if (r === 'censeur') return censeur();
@@ -188,9 +194,9 @@ function cover() {
   paint(`<section class="hero-scene cover-scene">${window.LUM_ART.scene(dc, { censeur: true, sx: 790, label: 'Paris, 1750 : le colporteur et ses livres interdits, les six lanternes de la rue, et le Censeur avec ses ciseaux' })}
     <div class="plate big"><p class="kicker">Histoire · 4e · L’Europe des Lumières</p><h1>Le Colporteur des Lumières</h1></div></section>
   <section class="cover-card">
-    <p class="pitch">Paris, 1750. Le <b>Censeur</b> veut éteindre toutes les idées nouvelles. Toi, jeune <b>colporteur</b>, tu fais circuler les livres interdits de Voltaire, Montesquieu et Rousseau. <b>Rallume les six lanternes de Paris</b> avant l’examen !</p>
-    ${esBlock('París, 1750. El <b>Censor</b> quiere apagar todas las ideas nuevas. Tú, joven <b>buhonero</b>, haces circular los libros prohibidos de Voltaire, Montesquieu y Rousseau. <b>¡Vuelve a encender los seis faroles de París</b> antes del examen!')}
-    <ul class="badges"><li>🕯️ 6 missions de 8 min</li><li>🔁 Révision chaque jour</li><li>📝 Examen blanc sur 20</li><li lang="es">🇪🇸 Ayuda en español</li></ul>
+    <p class="pitch">Paris, 1750. Le <b>Censeur</b> veut éteindre toutes les idées nouvelles. Toi, jeune <b>colporteur</b>, tu fais circuler les livres interdits de Voltaire, Montesquieu et Rousseau. <b>Voyage en carrosse de Paris à Saint-Pétersbourg</b> et rallume les Lumières dans toute l’Europe avant l’examen !</p>
+    ${esBlock('París, 1750. El <b>Censor</b> quiere apagar todas las ideas nuevas. Tú, joven <b>buhonero</b>, haces circular los libros prohibidos de Voltaire, Montesquieu y Rousseau. <b>¡Viaja en carruaje de París a San Petersburgo</b> y vuelve a encender las Luces en toda Europa antes del examen!')}
+    <ul class="badges"><li>🗺️ 6 étapes en Europe</li><li>🏅 Sceaux et étoiles</li><li>📬 Courrier du jour</li><li>🎵 Musique d’époque</li><li>📝 Examen blanc sur 20</li><li lang="es">🇪🇸 Ayuda en español</li></ul>
     <div class="row center"><button class="btn gold big-cta" id="start" data-focus>${S.intro ? 'Continuer l’aventure →' : 'Commencer l’aventure →'}</button></div>
     <p class="cover-par"><button class="linkb" id="par" lang="${S.pl === 'fr' ? 'fr' : 'es'}">${S.pl === 'fr' ? 'Vous êtes parent ? Voir le suivi' : '¿Eres madre o padre? Mira el seguimiento'}</button></p>
   </section>`, 'cover');
@@ -203,7 +209,7 @@ function cover() {
 const INTRO = [
   { t: 'Ton métier : colporteur', ico: '🌙', fr: 'Paris, 1750. Tu es un jeune <b>colporteur</b> : tu vas de rue en rue avec un sac rempli de livres… dont certains sont <b>interdits</b>.', es: 'París, 1750. Eres un joven <b>buhonero</b> (vendedor ambulante): vas de calle en calle con un saco lleno de libros… algunos de ellos <b>prohibidos</b>.' },
   { t: 'Ton ennemi : le Censeur', ico: '✂️', fr: 'Le <b>Censeur</b> veut éteindre toutes les idées nouvelles : il coupe, il interdit, il fait brûler les livres. Chaque <b>mission</b> que tu réussis rallume une lanterne de Paris et le fait reculer.', es: 'El <b>Censor</b> quiere apagar todas las ideas nuevas: corta, prohíbe y manda quemar los libros. Cada <b>misión</b> que superas vuelve a encender un farol de París y lo hace retroceder.' },
-  { t: 'Six lanternes à rallumer', ico: '🧭', fr: 'Comment ça marche : une mission dure environ <b>8 minutes</b>. Reviens <b>un peu chaque jour</b> : le jeu te repose les questions que tu as ratées, juste quand il faut.', es: 'Cómo funciona: una misión dura unos <b>8 minutos</b>. Vuelve <b>un poco cada día</b>: el juego te repite las preguntas que fallaste justo cuando toca.' },
+  { t: 'Six étapes à travers l’Europe', ico: '🧭', fr: 'Ton voyage : <b>six villes</b>, de Paris à Saint-Pétersbourg. Chaque étape dure environ <b>8 minutes</b> et rallume une lanterne. Reviens <b>un peu chaque jour</b> : le « courrier du jour » te repose les questions ratées, juste quand il faut.', es: 'Tu viaje: <b>seis ciudades</b>, de París a San Petersburgo. Cada etapa dura unos <b>8 minutos</b> y enciende un farol. Vuelve <b>un poco cada día</b>: el «correo del día» te repite las preguntas que fallaste justo cuando toca.' },
   { t: 'Le secret du colporteur', ico: '👆', fr: 'Un conseil de colporteur : <b>lis toujours la question jusqu’au bout</b>. Parfois, avant de répondre, tu devras toucher le <b>mot qui peut te piéger</b>.', es: 'Un consejo de buhonero: <b>lee siempre la pregunta hasta el final</b>. A veces, antes de responder, tendrás que tocar la <b>palabra que te puede hacer caer en la trampa</b>.' }
 ];
 function intro(i) {
@@ -219,20 +225,36 @@ function intro(i) {
   $('#nx').onclick = () => { if (i < INTRO.length - 1) intro(i + 1); else { S.intro = true; save(); home(); } };
 }
 
+/* ================================================================ BRIEFING d'une étape */
+function brief(id) {
+  const m = D.MISSIONS.find(x => x.id === id); if (!m) return home(); VIEW = 'brief'; const c = V.CITIES[id], idx = D.MISSIONS.indexOf(m) + 1, st = S.m[id];
+  V.sfx.on = !!S.sound; V.sfx.page();
+  paint(`<div class="sheet brief"><div class="bwrap">${V.banner(id)}</div>
+    <div class="shead"><button class="x" id="quit" aria-label="Retour à la carte">✕</button><div><small>Étape ${idx}/6 · ${esc(c.nom)}, ${c.an}</small><h2 class="host">${esc(m.titre)}</h2></div></div>
+    <p class="sfr">${c.fr} ${sayBtn(c.fr)}</p>${esBlock(c.es)}
+    <h3>Dans cette étape</h3><ul class="objs">${c.obj.map(o => `<li>${esc(o)}</li>`).join('')}</ul>
+    <div class="rewards"><span>🏅 Sceau de ${esc(c.nom)}</span><span>★★★ à gagner</span><span>✒️ ${st && st.done ? 'plumes bonus' : 'jusqu’à 200 plumes'}</span><span>⏱️ ~8 min</span></div>
+    ${st && st.done ? `<p class="small">Déjà réussie avec ${'★'.repeat(st.stars)}${'☆'.repeat(3 - st.stars)}. Rejoue pour gagner plus d’étoiles !</p>` : ''}
+    <div class="row"><button class="btn" id="back">← La carte</button><button class="btn gold big-cta" id="go" data-focus>${st && st.done ? 'Rejouer l’étape' : 'En avant !'} 🐎</button></div></div>`, 'scene');
+  bindEs(APP()); bindSay(APP());
+  $('#quit').onclick = () => home(); $('#back').onclick = () => home(); $('#go').onclick = () => mission(id, 0);
+}
+
 /* ================================================================ MISSION : scènes */
 function mission(id, k) {
   const m = D.MISSIONS.find(x => x.id === id); if (!m) return home(); k = k || 0; VIEW = 'scene';
   const s = m.scenes[k], n = m.scenes.length, idx = D.MISSIONS.indexOf(m) + 1;
-  paint(`<div class="sheet scene">
-    <div class="shead"><button class="x" id="quit" aria-label="Retour à l’accueil">✕</button><div><small>Mission ${idx} · ${esc(m.lieu)}</small><h2>${esc(m.titre)}</h2></div></div>
+  const c = V.CITIES[id]; if (k > 0) { V.sfx.on = !!S.sound; V.sfx.page(); }
+  paint(`<div class="sheet scene"><div class="bwrap">${V.banner(id)}</div>
+    <div class="medico" aria-hidden="true"><span>${s.ico}</span></div>
+    <div class="shead"><button class="x" id="quit" aria-label="Retour à la carte">✕</button><div><small>Étape ${idx} · ${esc(c.nom)} · leçon ${k + 1}/${n}</small><h2>${esc(m.titre)}${s.an ? ` <span class="year">${s.an}</span>` : ''}</h2></div></div>
     <div class="dots" aria-hidden="true">${m.scenes.map((x, j) => `<i class="${j <= k ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="sico" aria-hidden="true">${s.ico}${s.an ? `<span class="year">${s.an}</span>` : ''}</div>
     <p class="sfr">${s.fr} ${sayBtn(s.fr)}</p>${esBlock(s.es)}
     ${s.astuce ? `<div class="astuce"><b>💡 Astuce</b> ${esc(s.astuce)}${esBlock(esc(s.astuceEs || ''))}</div>` : ''}
-    <div class="row">${k > 0 ? '<button class="btn" id="pv">← Retour</button>' : ''}<button class="btn gold" id="nx" data-focus>${k < n - 1 ? 'Suivant →' : 'Aux exercices ! ✒️'}</button></div>
+    <div class="row">${k > 0 ? '<button class="btn" id="pv">← Retour</button>' : ''}<button class="btn gold" id="nx" data-focus>${k < n - 1 ? 'Suivant →' : 'Aux défis ! ⚔️'}</button></div>
     <p class="hint">Lis chaque carte <b>à voix haute</b> : on retient mieux ce qu’on dit.</p></div>`, 'scene');
   bindEs(APP()); bindSay(APP());
-  $('#quit').onclick = home;
+  $('#quit').onclick = () => home();
   if ($('#pv')) $('#pv').onclick = () => mission(id, k - 1);
   $('#nx').onclick = () => { if (k < n - 1) mission(id, k + 1); else startRun('mission', shuffleMission(m.qs), { mid: id }); };
 }
@@ -242,7 +264,8 @@ function shuffleMission(qs) { const w = qs.filter(q => q.t === 'write'), o = shu
 /* ================================================================ EXERCICES (moteur commun) */
 let RUN = null;
 function startRun(mode, qs, meta) {
-  RUN = { mode, queue: qs.map(q => ({ q, retry: false })), i: 0, total: qs.length, first: {}, xp: 0, meta: meta || {}, exam: [] };
+  RUN = { mode, queue: qs.map(q => ({ q, retry: false })), i: 0, total: qs.length, first: {}, xp: 0, meta: meta || {}, exam: [], combo: 0, bestCombo: 0, rank0: rank(S.xp)[2] };
+  V.sfx.on = !!S.sound;
   VIEW = 'run'; showItem();
 }
 function card(id) { return S.cards[id] || (S.cards[id] = { b: 0, due: today(), ok: 0, ko: 0, kwOk: 0 }); }
@@ -253,8 +276,10 @@ function leitner(q, ok) {
 }
 function head() {
   const done = Object.keys(RUN.first).length, pct = Math.round(100 * done / RUN.total);
-  const title = RUN.mode === 'mission' ? `Mission ${D.MISSIONS.findIndex(m => m.id === RUN.meta.mid) + 1}` : RUN.mode === 'review' ? 'Révision du jour' : 'Examen blanc';
-  return `<div class="rhead"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${RUN.total}" aria-valuenow="${done}" aria-label="${title}"><i style="width:${pct}%"></i></div><span class="cnt">${Math.min(done + 1, RUN.total)}/${RUN.total}</span></div>`;
+  const title = RUN.mode === 'mission' ? `Étape ${D.MISSIONS.findIndex(m => m.id === RUN.meta.mid) + 1}` : RUN.mode === 'review' ? 'Courrier du jour' : 'Examen blanc';
+  const mult = RUN.combo >= 6 ? 3 : RUN.combo >= 3 ? 2 : 1;
+  return `<div class="rhead"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${RUN.total}" aria-valuenow="${done}" aria-label="${title}"><i style="width:${pct}%"></i><span class="car" style="left:${Math.max(3, Math.min(97, pct))}%" aria-hidden="true"><svg viewBox="-36 -26 72 48">${V.carriage(1)}</svg></span></div><span class="cnt">${Math.min(done + 1, RUN.total)}/${RUN.total}</span></div>
+  ${RUN.mode === 'exam' ? '' : `<div class="hud" aria-live="polite"><span>✒️ +${RUN.xp}</span>${mult > 1 ? `<span class="combo">🔥 Série ×${mult}</span>` : RUN.combo > 0 ? `<span>🔥 ${RUN.combo}</span>` : ''}</div>`}`;
 }
 function bindQuit() {
   $('#quit').onclick = () => modal(`<p>Quitter ${RUN.mode === 'exam' ? 'l’examen' : 'la mission'} ? Tes réponses déjà données sont gardées pour la révision.</p>`, [{ t: 'Continuer', cls: '' }, { t: 'Quitter', cls: 'gold', fn: () => { save(); home(); } }]);
@@ -420,12 +445,19 @@ function correctText(q) {
 function onAnswered(q, ok, given, g) {
   RUN.cur.done = true; RUN.cur.key = null; const qc = $('.qcard'); if (qc) qc.dataset.answered = '1';
   const first = RUN.first[q.id] === undefined;
-  if (first) { RUN.first[q.id] = ok; leitner(q, ok); RUN.xp += ok ? 10 : 0; } else if (ok) RUN.xp += 4;
-  save();
+  let gain = 0;
+  if (first) { RUN.first[q.id] = ok; leitner(q, ok); if (ok) { RUN.combo++; RUN.bestCombo = Math.max(RUN.bestCombo, RUN.combo); gain = 10 * (RUN.combo >= 6 ? 3 : RUN.combo >= 3 ? 2 : 1); } else RUN.combo = 0; }
+  else if (ok) gain = 4;
+  RUN.xp += gain; save();
   if (RUN.mode === 'exam') { RUN.exam.push({ q, ok, given, g, pts: q.t === 'write' ? RUN.cur.wpts : ok ? 1 : 0 }); return setTimeout(next, 250); }
-  beep(ok);
+  beep(ok, RUN.combo);
+  const qc2 = $('.qcard'), src = $('.opt.good, .opt.bad, #yin, #chk', qc2) || qc2;
+  if (ok) { const [x, y] = V.fx.center(src); V.fx.burst(x, y, RUN.combo >= 3 ? 22 : 12); if (gain) V.fx.float(x, y - 10, `+${gain} ✒️`, RUN.combo >= 3 ? 'big' : '');
+    if (first && (RUN.combo === 3 || RUN.combo === 6)) { V.sfx.combo(RUN.combo === 6 ? 5 : 0); setTimeout(() => V.fx.float(innerWidth / 2, innerHeight * .35, RUN.combo === 6 ? '🔥 SÉRIE ×3 !' : '🔥 SÉRIE ×2 !', 'big'), 250); } }
+  else V.fx.shake(qc2);
+  const hd = $('.hud'); if (hd) { const mult = RUN.combo >= 6 ? 3 : RUN.combo >= 3 ? 2 : 1; hd.innerHTML = `<span>✒️ +${RUN.xp}</span>${mult > 1 ? `<span class="combo">🔥 Série ×${mult}</span>` : RUN.combo > 0 ? `<span>🔥 ${RUN.combo}</span>` : ''}`; }
   if (!ok && !RUN.queue[RUN.i].retry && q.t !== 'write') RUN.queue.push({ q, retry: true });
-  const praise = ['Bravo !', 'Exact !', 'Parfait !', 'Bien joué !', 'Oui !'][Math.floor(Math.random() * 5)];
+  const praise = RUN.combo >= 6 ? 'Imbattable !' : RUN.combo >= 3 ? 'Quelle série !' : ['Bravo !', 'Exact !', 'Parfait !', 'Bien joué !', 'Oui !'][Math.floor(Math.random() * 5)];
   $('#fb').innerHTML = `<div class="fbx ${ok ? 'ok' : 'ko'}"><p class="fb ${ok ? 'ok' : 'ko'}">${ok ? '✓ ' + praise : '✗ Pas tout à fait.'}</p>
     ${ok ? '' : `<p class="right"><b>Bonne réponse :</b> ${esc(correctText(q))}</p>`}<p class="why">${esc(q.why)}</p>${esBlock(esc(q.wes))}
     ${!ok && q.t !== 'write' && !RUN.queue[RUN.i].retry ? '<p class="small">↻ On reviendra sur cette question à la fin.</p>' : ''}
@@ -441,32 +473,56 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---- fin de série ---- */
+function sealSvg(letter) {
+  return `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 6 C72 10 78 4 88 12 C96 18 108 20 110 32 C113 44 118 52 112 64 C108 76 114 86 104 96 C94 104 86 114 72 112 C60 112 50 118 40 110 C28 104 16 102 12 90 C8 78 2 68 8 56 C12 44 6 32 16 22 C26 12 46 4 60 6Z" fill="#a8321f" stroke="#6e1d10" stroke-width="3"/>
+    <circle cx="60" cy="60" r="38" fill="none" stroke="#e8836f" stroke-width="3" opacity=".7"/><circle cx="60" cy="60" r="31" fill="#b93a25"/>
+    <text x="60" y="76" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="44" fill="#f6c7b8">${letter}</text>
+    <path d="M30 40 q10 -12 22 -14" stroke="#ffd8cc" stroke-width="4" fill="none" stroke-linecap="round" opacity=".55"/></svg>`;
+}
 function finishRun() {
   const ids = Object.keys(RUN.first), good = ids.filter(k => RUN.first[k]).length, acc = ids.length ? good / ids.length : 0;
   if (RUN.mode === 'exam') return finishExam();
-  let extra = '', title, sub;
-  if (RUN.mode === 'mission') {
-    const m = D.MISSIONS.find(x => x.id === RUN.meta.mid), idx = D.MISSIONS.indexOf(m) + 1;
-    const stars = acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : 1, prev = S.m[m.id] || {}, firstTime = !prev.done;
-    const newStars = Math.max(0, stars - (prev.stars || 0));
-    RUN.xp += (firstTime ? 30 : 10) + newStars * 10;
-    S.m[m.id] = { done: 1, stars: Math.max(stars, prev.stars || 0), best: Math.max(acc, prev.best || 0), at: Date.now(), n: (prev.n || 0) + 1 };
-    title = firstTime ? `Lanterne ${idx} rallumée !` : `Mission ${idx} rejouée`;
-    sub = `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} · ${good} bonnes réponses du premier coup sur ${ids.length}`;
-    extra = `<div class="teach"><b>🗣️ Le défi du colporteur</b><p>Explique à quelqu’un chez toi, <b>en 3 phrases et sans regarder</b>, ce que tu viens d’apprendre. Expliquer, c’est la meilleure façon de retenir !</p>${esBlock('Explica a alguien en casa, <b>en 3 frases y sin mirar</b>, lo que acabas de aprender. ¡Explicar es la mejor manera de recordar!')}</div>`;
-  } else {
-    RUN.xp += 15; title = 'Révision terminée !'; sub = `${good} sur ${ids.length} du premier coup. Les questions ratées reviendront demain.`;
+  V.sfx.on = !!S.sound;
+  if (RUN.mode !== 'mission') {
+    RUN.xp += 15; const xp0 = S.xp; S.xp += RUN.xp; save(); beep('big'); V.fx.confetti(50);
+    paint(`<div class="sheet result"><div class="big-lamp" aria-hidden="true">📬</div><h2>Courrier livré !</h2>
+      <p class="stars">${good} sur ${ids.length} du premier coup. Les questions ratées reviendront demain.</p>
+      <div class="tally"><span>✒️ <b id="cnt">${xp0}</b></span>${RUN.bestCombo >= 3 ? `<span>🔥 série de ${RUN.bestCombo}</span>` : ''}</div>
+      <div class="row"><button class="btn gold" id="home" data-focus>Retour à la carte</button></div></div>`, 'result');
+    V.fx.count($('#cnt'), xp0, S.xp, 1100); $('#home').onclick = () => home(); return rankCheck();
   }
-  S.xp += RUN.xp; save(); beep('big');
-  const dc = doneCount();
-  paint(`<div class="sheet result">
-    ${RUN.mode === 'mission' ? `<div class="res-scene">${window.LUM_ART.scene(dc, { ignite: D.MISSIONS.findIndex(m => m.id === RUN.meta.mid), label: dc + ' lanterne' + (dc > 1 ? 's' : '') + ' allumée' + (dc > 1 ? 's' : '') + ' sur 6' })}</div>` : `<div class="big-lamp" aria-hidden="true">${lanternSvg(true)}</div>`}
-    <h2>${esc(title)}</h2><p class="stars">${esc(sub)}</p><p class="xpg">+${RUN.xp} ✒️ plumes</p>
-    ${RUN.mode === 'mission' && dc === 6 ? '<p class="fb ok">Les six lanternes brillent : l’examen blanc est ouvert !</p>' : ''}
-    ${RUN.mode === 'mission' && dc === 2 && RUN.meta.mid === 'm2' ? '<p class="fb ok">✂️ Le Défi du Censeur est ouvert !</p>' : ''}
-    ${extra}
-    <div class="row"><button class="btn gold" id="home" data-focus>Retour aux lanternes</button></div></div>`, 'result');
-  bindEs(APP()); $('#home').onclick = home;
+  const m = D.MISSIONS.find(x => x.id === RUN.meta.mid), idx = D.MISSIONS.indexOf(m), c = V.CITIES[m.id];
+  const stars = acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : 1, prev = S.m[m.id] || {}, firstTime = !prev.done;
+  const newStars = Math.max(0, stars - (prev.stars || 0));
+  RUN.xp += (firstTime ? 30 : 10) + newStars * 10;
+  S.m[m.id] = { done: 1, stars: Math.max(stars, prev.stars || 0), best: Math.max(acc, prev.best || 0), at: Date.now(), n: (prev.n || 0) + 1 };
+  const xp0 = S.xp; S.xp += RUN.xp; save();
+  const nextM = D.MISSIONS[idx + 1], dc = doneCount();
+  const go = firstTime && nextM ? `En route vers ${V.CITIES[nextM.id].nom} ! 🐎` : firstTime && !nextM ? 'Retour à Paris pour l’examen ! 🏁' : 'Retour à la carte';
+  const msg = stars === 3 ? 'Parfait ! Le Censeur n’a rien pu faire.' : stars === 2 ? 'Très bien ! Une étoile de plus en rejouant ?' : 'Étape réussie ! Rejoue-la plus tard pour gagner des étoiles.';
+  paint(`<div class="sheet result"><div class="bwrap">${V.banner(m.id)}</div>
+    <div class="seal" id="seal">${sealSvg(c.init)}</div>
+    <h2>${firstTime ? `Sceau de ${esc(c.nom)} obtenu !` : `Étape ${idx + 1} rejouée`}</h2>
+    <div class="bigstars" aria-label="${stars} étoile${stars > 1 ? 's' : ''} sur 3">${[0, 1, 2].map(k => `<i data-k="${k}">★</i>`).join('')}</div>
+    <p class="stars">${esc(msg)}</p>
+    <div class="tally"><span>✒️ <b id="cnt">${xp0}</b></span><span>✅ ${good}/${ids.length} du premier coup</span>${RUN.bestCombo >= 3 ? `<span>🔥 série de ${RUN.bestCombo}</span>` : ''}</div>
+    ${dc === 2 && m.id === 'm2' && firstTime ? '<p class="fb ok">✂️ Nouveau : le Défi du Censeur est ouvert !</p>' : ''}
+    ${dc === 6 && firstTime ? '<p class="fb ok">📝 Les six sceaux sont à toi : l’examen blanc t’attend à Paris !</p>' : ''}
+    <div class="teach"><b>🗣️ Le défi du colporteur</b><p>Explique à quelqu’un chez toi, <b>en 3 phrases et sans regarder</b>, ce que tu viens d’apprendre. Expliquer, c’est la meilleure façon de retenir !</p>${esBlock('Explica a alguien en casa, <b>en 3 frases y sin mirar</b>, lo que acabas de aprender. ¡Explicar es la mejor manera de recordar!')}</div>
+    <div class="row center"><button class="btn gold big-cta" id="home" data-focus>${go}</button></div></div>`, 'result');
+  bindEs(APP());
+  const reduce = V.reduce();
+  setTimeout(() => { const sl = $('#seal'); if (sl) { sl.classList.add('stamp'); V.sfx.stamp(); setTimeout(() => { const [x, y] = V.fx.center(sl); V.fx.burst(x, y, 26, ['#a8321f', '#e8836f', '#f2b84b']); }, 300); } }, reduce ? 0 : 350);
+  [0, 1, 2].forEach(k => setTimeout(() => { const st = $(`.bigstars i[data-k="${k}"]`); if (st && k < stars) { st.classList.add('on'); V.sfx.star(k); } }, reduce ? 0 : 1000 + k * 380));
+  setTimeout(() => { V.fx.count($('#cnt'), xp0, S.xp, 1200); V.sfx.coin(); if (stars === 3 || (firstTime && !nextM)) V.fx.confetti(110); if (firstTime) beep('big'); }, reduce ? 0 : 1000 + stars * 380 + 200);
+  $('#home').onclick = () => { if (firstTime && nextM) home({ travel: { from: m.id, to: nextM.id } }); else home({ confetti: firstTime && !nextM }); };
+  rankCheck(2200);
+}
+/* subida de rango: una ventana de celebración */
+function rankCheck(delay) {
+  const r = rank(S.xp); if (!RUN || r[2] === RUN.rank0) return; RUN.rank0 = r[2];
+  setTimeout(() => { V.sfx.fanfare(); V.fx.confetti(70);
+    modal(`<div class="rankup"><h2>Nouveau rang !</h2><div class="rbig" aria-hidden="true">${r[1]}</div><p><b>${esc(r[2])}</b></p>${esBlock('Nuevo rango: <b>' + esc(r[3]) + '</b>')}<p class="small">Ta lumière grandit : continue à faire circuler les idées !</p></div>`, [{ t: 'Super !', cls: 'gold' }]); }, delay || 600);
 }
 
 /* ================================================================ EXAMEN BLANC */
@@ -482,7 +538,7 @@ function startExam() {
 }
 function finishExam() {
   const pts = RUN.exam.reduce((a, x) => a + (x.pts || 0), 0), note = Math.min(20, pts);
-  S.exam.push({ at: Date.now(), note }); RUN.xp += note * 3; S.xp += RUN.xp; save(); beep('big');
+  S.exam.push({ at: Date.now(), note }); RUN.xp += note * 3; S.xp += RUN.xp; save(); beep('big'); if (note >= 16) V.fx.confetti(140); rankCheck(1500);
   const wrong = RUN.exam.filter(x => x.q.t === 'write' ? x.pts < 4 : !x.ok);
   const msg = note >= 16 ? 'Excellent ! Tu es prêt·e pour le vrai contrôle.' : note >= 12 ? 'Bien ! Revois les erreurs ci-dessous, puis refais la révision du jour.' : 'Pas de panique : revois les erreurs, refais les missions où tu as le moins d’étoiles, et retente demain.';
   paint(`<div class="sheet result exam">
@@ -490,8 +546,8 @@ function finishExam() {
     ${wrong.length ? `<h3>À revoir (${wrong.length})</h3><ol class="corr">${wrong.map(x => `<li><p class="cq">${esc(x.q.q)}</p>
       ${x.q.t === 'write' ? `<p class="small">Rédaction : ${x.pts}/4 · éléments présents ${x.g ? x.g.found : 0}/${x.q.kws.length}</p><ul class="checks">${(x.g ? x.g.res : []).map(r => `<li class="${r.ok ? 'y' : 'n'}">${r.ok ? '✓' : '✗'} ${esc(r.lab)}</li>`).join('')}</ul>` : `<p class="small">Ta réponse : ${esc(x.given)}</p>`}
       <p class="right"><b>${x.q.t === 'write' ? 'Une bonne réponse' : 'Bonne réponse'} :</b> ${esc(correctText(x.q))}</p><p class="why">${esc(x.q.why || '')}</p></li>`).join('')}</ol>` : '<p class="fb ok">Aucune erreur. Bravo !</p>'}
-    <div class="row"><button class="btn gold" id="home" data-focus>Retour aux lanternes</button></div></div>`, 'result');
-  $('#home').onclick = home;
+    <div class="row"><button class="btn gold" id="home" data-focus>Retour à la carte</button></div></div>`, 'result');
+  $('#home').onclick = () => home();
 }
 
 /* ================================================================ DÉFI DU CENSEUR */
@@ -504,7 +560,7 @@ function censeur() {
     <p class="small">Sur ordinateur : touche ← pour Vrai et → pour Faux.</p>
     ${S.cens.best ? `<p>Ton record : <b>${S.cens.best}</b></p>` : ''}
     <div class="row"><button class="btn gold" id="go" data-focus>Je relève le défi !</button></div></div>`, 'cens');
-  bindEs(APP()); $('#quit').onclick = home; $('#go').onclick = censRun;
+  bindEs(APP()); $('#quit').onclick = () => home(); $('#go').onclick = censRun;
 }
 function censRun() {
   VIEW = 'cens';
@@ -539,7 +595,7 @@ function censEnd(score, errs) {
     <p class="note"><b>${score}</b> points${rec ? ' · nouveau record ! 🏆' : ''}</p><p class="xpg">+${score * 2} ✒️ plumes</p>
     ${uniq.length ? `<h3>Les pièges à retenir</h3><ul class="corr">${uniq.map(i => `<li><b>${D.CENSEUR[i][1] ? 'VRAI' : 'FAUX'}</b> : ${esc(D.CENSEUR[i][0])}</li>`).join('')}</ul>` : '<p class="fb ok">Aucune erreur !</p>'}
     <div class="row"><button class="btn" id="again">Rejouer</button><button class="btn gold" id="home" data-focus>Retour</button></div></div>`, 'result');
-  $('#again').onclick = censRun; $('#home').onclick = home;
+  $('#again').onclick = censRun; $('#home').onclick = () => home();
 }
 
 /* ================================================================ FICHE */
@@ -555,8 +611,8 @@ function fiche() {
     <h3>5. Les idées des philosophes</h3><table><tbody>${F.idees.map(r => `<tr><td class="nw"><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>
     <h3>6. La diffusion des idées</h3><p>${esc(F.diffusion)}</p>
     <h3>7. Monarchie absolue ↔ Lumières</h3><table class="cmp"><thead><tr><th>👑 Monarchie absolue</th><th>💡 Lumières</th></tr></thead><tbody>${F.tableau.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>
-    <div class="row noprint"><button class="btn gold" id="home">Retour aux lanternes</button></div></div>`, 'fiche');
-  $('#quit').onclick = home; $('#home').onclick = home; $('#print').onclick = () => window.print();
+    <div class="row noprint"><button class="btn gold" id="home">Retour à la carte</button></div></div>`, 'fiche');
+  $('#quit').onclick = () => home(); $('#home').onclick = () => home(); $('#print').onclick = () => window.print();
 }
 
 /* ================================================================ PLAN */
@@ -570,7 +626,7 @@ function plan() {
     <ol class="days">${D.PLAN.map(p => `<li class="${doneDay(p.j) ? 'done' : ''}"><span class="dn">J${p.j}</span><div><b>${esc(p.fr)}</b>${esBlock(esc(p.es))}</div><span class="ck" aria-label="${doneDay(p.j) ? 'fait' : 'à faire'}">${doneDay(p.j) ? '✅' : '⬜'}</span></li>`).join('')}</ol>
     <p class="small">Chaque jour : commence par la <b>Révision du jour</b> si elle apparaît, puis fais la mission prévue.</p>
     <div class="row"><button class="btn gold" id="home">Retour</button></div></div>`, 'plan');
-  bindEs(APP()); $('#quit').onclick = home; $('#home').onclick = home;
+  bindEs(APP()); $('#quit').onclick = () => home(); $('#home').onclick = () => home();
 }
 
 /* ================================================================ PARENTS */
@@ -609,7 +665,7 @@ function parents() {
     <h3>${T.days}</h3><p class="small">${days.length ? days.slice(-10).map(d => `${d.slice(8)}/${d.slice(5, 7)} : ${Math.round(S.days[d] / 60)} ${T.min}`).join(' · ') : T.none}</p>
     <h3>${T.tips}</h3><ul>${T.tipsL.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     <div class="row noprint"><button class="btn" id="lang">${L === 'fr' ? 'Ver en español' : 'Voir en français'}</button><button class="btn danger" id="reset">${T.reset}</button><button class="btn gold" id="home">${T.back}</button></div></div>`, 'parents');
-  $('#quit').onclick = home; $('#home').onclick = home; $('#print').onclick = () => window.print();
+  $('#quit').onclick = () => home(); $('#home').onclick = () => home(); $('#print').onclick = () => window.print();
   $('#lang').onclick = () => { S.pl = L === 'fr' ? 'es' : 'fr'; save(); parents(); };
   $('#reset').onclick = () => modal(`<p>${T.resetQ}</p>`, [{ t: T.no }, { t: T.yes, cls: 'danger', fn: () => { const pl = S.pl; S = nouveau(); S.pl = pl; S.intro = true; save(); home(); } }]);
 }
@@ -619,10 +675,12 @@ function settings() {
   const m = modal(`<h2>⚙️ Réglages</h2>
     <p><b>Aide en espagnol</b> <span class="small">(Ayuda en español)</span></p>
     <div class="seg" id="esm">${[['demande', 'À la demande'], ['toujours', 'Toujours visible'], ['non', 'Désactivée']].map(([v, t]) => `<button data-v="${v}" aria-pressed="${S.esMode === v}">${t}</button>`).join('')}</div>
-    <p><b>Sons</b></p><div class="seg" id="snd"><button data-v="1" aria-pressed="${S.sound}">Activés</button><button data-v="0" aria-pressed="${!S.sound}">Coupés</button></div>
-    <p class="small">La progression est enregistrée sur cet appareil. · Version 1.1 beta</p>`, [{ t: 'Revoir la présentation', fn: cover }, { t: 'Fermer', cls: 'gold', fn: home }]);
+    <p><b>Bruitages</b></p><div class="seg" id="snd"><button data-v="1" aria-pressed="${S.sound}">Activés</button><button data-v="0" aria-pressed="${!S.sound}">Coupés</button></div>
+    <p><b>Musique</b></p><div class="seg" id="mz"><button data-v="1" aria-pressed="${!!S.music}">Activée</button><button data-v="0" aria-pressed="${!S.music}">Coupée</button></div>
+    <p class="small">La progression est enregistrée sur cet appareil. · Version 2.0 beta</p>`, [{ t: 'Revoir la présentation', fn: cover }, { t: 'Fermer', cls: 'gold', fn: home }]);
   $$('#esm button', m).forEach(b => b.onclick = () => { S.esMode = b.dataset.v; save(); $$('#esm button', m).forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
-  $$('#snd button', m).forEach(b => b.onclick = () => { S.sound = b.dataset.v === '1'; save(); $$('#snd button', m).forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+  $$('#snd button', m).forEach(b => b.onclick = () => { S.sound = b.dataset.v === '1'; V.sfx.on = S.sound; save(); $$('#snd button', m).forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+  $$('#mz button', m).forEach(b => b.onclick = () => { S.music = b.dataset.v === '1'; save(); musicSync(); $$('#mz button', m).forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
 }
 
 /* ================================================================ départ */

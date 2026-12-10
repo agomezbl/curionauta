@@ -5,7 +5,7 @@ del colegio (cronología, vocabulario y competencias). Contenido **en francés**
 opcional en cada pantalla. Pensado para un alumno de 13 años al que le cuesta mantener la atención y que a veces lee las
 preguntas demasiado rápido.
 
-- Dirección: `/juegos/lumieres/` · código: `site/juegos/lumieres/` (`data.js` contenido, `app.js` motor, `scene.js` ilustraciones SVG, `index.html` estilos)
+- Dirección: `/juegos/lumieres/` · código: `site/juegos/lumieres/` (`data.js` contenido, `app.js` motor, `scene.js` calle de París, `voyage.js` mapa/música/efectos, `europe.js` contornos del mapa generados, `index.html` estilos)
 - Guardado: `localStorage` **`curionauta-lumieres-v1`** (no cambiar sin migración: la Estación lo lee)
 - Prueba: `node tools/test-lumieres.js` (sirve `site/`; con `ROOT=dist` prueba lo montado)
 
@@ -31,6 +31,13 @@ preguntas demasiado rápido.
 - **v1.1 beta (06/12/2026)**: portada ilustrada (calle de París de noche con los seis faroles, el colporteur y el Censor; `scene.js`),
   presentación con viñetas dibujadas, cabecera ilustrada en el inicio que se ilumina con cada misión, farol que se enciende al terminar
   una misión. El juego sale también en la portada pública de curionaut.org (ES/FR).
+
+- **v2.0 beta (10/12/2026)** — «Le Grand Tour»: el inicio es un **mapa antiguo de Europa** (contornos reales Natural Earth)
+  con 6 etapas (París, Ferney, Ámsterdam, Londres, San Petersburgo, Versalles) y un carruaje que viaja al superar cada una;
+  5 ciudades «curiosidad» con anécdotas (+5 plumas). Cada etapa tiene presentación con ilustración de la ciudad, objetivos
+  y recompensas. Ejercicios con **rachas** (×2 a las 3 seguidas, ×3 a las 6), chispas, «+plumas» flotantes y sonidos.
+  Fin de etapa con **sello de cera**, estrellas una a una, contador de plumas y confeti; celebración al subir de rango.
+  **Música**: minueto barroco original generado en el navegador (botón 🎵, se recuerda). El repaso pasa a llamarse «Courrier du jour».
 
 ## Ideas pendientes
 - Voces pregrabadas en francés (hoy usa la voz del navegador con el botón 🔊).
